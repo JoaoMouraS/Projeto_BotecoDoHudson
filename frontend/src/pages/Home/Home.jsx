@@ -114,7 +114,9 @@ export default function Home() {
       <footer className="footer">
         <div className="container footer__inner">
           <span className="footer__brand">Boteco do Hudson</span>
-          <span className="footer__meta">Centro do Rio · Desde 2012</span>
+          <span className="footer__meta">
+            Centro do Rio · Desde 2012 · <Link to="/privacidade">Privacidade</Link>
+          </span>
         </div>
       </footer>
     </>

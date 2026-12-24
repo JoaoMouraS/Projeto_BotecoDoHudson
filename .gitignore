@@ -20,3 +20,6 @@ backend/api/.env
 .env.*
 !.env.example
 *.env
+
+# Banco do modo local (ApiLocal)
+backend/api/.banco-local/

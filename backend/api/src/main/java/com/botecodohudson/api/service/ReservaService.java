@@ -134,8 +134,8 @@ public class ReservaService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Essa data acabou de ser reservada por outra pessoa.");
         }
 
-        emailService.reservaCriada(dono.getEmail(), dono.getNome(), Datas.descrever(reserva),
-                reserva.getCodigoConvite(), reserva.getMetaMinima());
+        emailService.reservaCriada(dono.getEmail(), dono.getNome(), reserva.nomeEvento(), Datas.descrever(reserva),
+                reserva.imagemDivulgacao(), reserva.getCodigoConvite(), reserva.getMetaMinima());
         return ReservaResponseDTO.de(reserva);
     }
 
