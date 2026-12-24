@@ -75,6 +75,16 @@ public class ReservaModel {
     @OrderBy("id ASC")
     private List<ConvidadoModel> convidados = new ArrayList<>();
 
+    /** Imagem usada nos e-mails/prévias: capa do aniversário, senão a imagem do evento. */
+    public String imagemDivulgacao() {
+        if (capaId != null) return "/api/imagens/" + capaId;
+        return evento == null ? null : evento.getImagemUrl();
+    }
+
+    public String nomeEvento() {
+        return evento == null ? null : evento.getNome();
+    }
+
     /** Anfitrião conta como confirmado; convidados só depois de confirmar o e-mail. */
     public int getConfirmados() {
         return 1 + (int) convidados.stream().filter(ConvidadoModel::isConfirmado).count();

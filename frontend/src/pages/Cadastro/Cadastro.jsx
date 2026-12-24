@@ -15,6 +15,7 @@ const Cadastro = () => {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [telefone, setTelefone] = useState('');
+  const [aceite, setAceite] = useState(false);
   const [erro, setErro] = useState('');
 
   const handleCadastro = async (e) => {
@@ -30,6 +31,7 @@ const Cadastro = () => {
         email,
         senha,
         telefone: telefone || null,
+        aceitouPrivacidade: aceite,
       });
       setSenha('');
       entrar(perfil);
@@ -121,7 +123,14 @@ const Cadastro = () => {
                 />
               </div>
 
-              <button type="submit" className="btn-login">CADASTRAR ➔</button>
+              <label className="cadastro-aceite">
+                <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} required />
+                <span>
+                  Li e aceito a <Link to="/privacidade" target="_blank">Política de Privacidade</Link>.
+                </span>
+              </label>
+
+              <button type="submit" className="btn-login" disabled={!aceite}>CADASTRAR ➔</button>
             </form>
 
             <div className="login-footer">

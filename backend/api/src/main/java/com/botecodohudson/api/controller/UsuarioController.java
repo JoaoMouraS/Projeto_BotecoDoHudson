@@ -36,6 +36,9 @@ import java.util.UUID;
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
 
+    /** Atualize quando mudar o texto da Política de Privacidade (frontend/src/pages/Privacidade). */
+    public static final String VERSAO_PRIVACIDADE = "2026-11-26";
+
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final SessaoCookie sessaoCookie;
@@ -43,10 +46,12 @@ public class UsuarioController {
     private final EmailService emailService;
     private final ImagemService imagemService;
     private final ConviteService conviteService;
+    private final com.botecodohudson.api.service.ReservaService reservaService;
 
     public UsuarioController(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
                              SessaoCookie sessaoCookie, EmailTokenService emailTokens, EmailService emailService,
-                             ImagemService imagemService, ConviteService conviteService) {
+                             ImagemService imagemService, ConviteService conviteService,
+                             com.botecodohudson.api.service.ReservaService reservaService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.sessaoCookie = sessaoCookie;
@@ -54,6 +59,7 @@ public class UsuarioController {
         this.emailService = emailService;
         this.imagemService = imagemService;
         this.conviteService = conviteService;
+        this.reservaService = reservaService;
     }
 
     /**
@@ -76,6 +82,8 @@ public class UsuarioController {
         novo.setTelefone(telefoneOpcional(dto.telefone()));
         novo.setRole("USER"); // Admin só é criado pelo AdminSeeder.
         novo.setEmailVerificado(false);
+        novo.setPrivacidadeAceitaEm(java.time.Instant.now());
+        novo.setPrivacidadeVersao(VERSAO_PRIVACIDADE);
 
         try {
             usuarioRepository.saveAndFlush(novo);
@@ -152,6 +160,26 @@ public class UsuarioController {
     @GetMapping("/me/ingressos")
     public List<IngressoDTO> meusIngressos(@AuthenticationPrincipal UsuarioModel usuario) {
         return conviteService.meusIngressos(usuario);
+    }
+
+    /**
+     * LGPD (art. 18, II e V): acesso e portabilidade. Baixa tudo o que o site guarda
+     * sobre a pessoa num arquivo JSON.
+     */
+    @GetMapping("/me/dados")
+    public ResponseEntity<Map<String, Object>> meusDados(@AuthenticationPrincipal UsuarioModel usuario) {
+        Map<String, Object> dados = new java.util.LinkedHashMap<>();
+        dados.put("geradoEm", java.time.Instant.now().toString());
+        dados.put("perfil", PerfilDTO.de(usuario));
+        dados.put("contaCriadaEm", String.valueOf(usuario.getCriadoEm()));
+        dados.put("privacidadeAceitaEm", String.valueOf(usuario.getPrivacidadeAceitaEm()));
+        dados.put("privacidadeVersao", usuario.getPrivacidadeVersao());
+        dados.put("reservas", reservaService.listarDoUsuario(usuario));
+        dados.put("ingressos", conviteService.meusIngressos(usuario));
+        dados.put("observacao", "Senhas nunca são guardadas em texto: só um hash BCrypt, que não pode ser revertido.");
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"meus-dados-boteco-do-hudson.json\"")
+                .body(dados);
     }
 
     /** LGPD: o usuário pode apagar a própria conta (e suas reservas) a qualquer momento. */

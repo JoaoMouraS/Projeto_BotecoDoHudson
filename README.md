@@ -87,6 +87,10 @@ então site e API respondem no mesmo endereço (necessário para o login por coo
 3. Configure um domínio com HTTPS. Os links de convite (`https://seu-dominio/c/...`)
    passam a abrir em qualquer celular, com prévia (foto e título) no WhatsApp.
 
+## Guias
+
+- [E-mails (Brevo), segurança do Supabase e LGPD](documentacao/GUIA-EMAIL-SEGURANCA-LGPD.md)
+
 ## Status do projeto
 
 Este README reúne as principais ideias e direções do projeto, servindo como base para o desenvolvimento do site.

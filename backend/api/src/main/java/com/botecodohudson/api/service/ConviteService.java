@@ -110,7 +110,8 @@ public class ConviteService {
         convidado.setConfirmacaoHash(Tokens.sha256(token));
         convidado.setConfirmacaoExpiraEm(Instant.now().plus(VALIDADE_CONFIRMACAO));
         reservaRepository.saveAndFlush(reserva);
-        emailService.confirmarConvite(email, convidado.getNome(), reserva.getNomeCliente(), Datas.descrever(reserva), token);
+        emailService.confirmarConvite(email, convidado.getNome(), reserva.getNomeCliente(), reserva.nomeEvento(),
+                Datas.descrever(reserva), reserva.imagemDivulgacao(), token);
         return new RetiradaConviteDTO("PENDENTE", null, ConviteResumoDTO.de(reserva));
     }
 
@@ -157,11 +158,12 @@ public class ConviteService {
         reserva.atualizarStatus();
 
         String quando = Datas.descrever(reserva);
-        String evento = reserva.getEvento() == null ? null : reserva.getEvento().getNome();
-        emailService.ingresso(c.getEmail(), c.getNome(), reserva.getNomeCliente(), evento, quando, c.getCodigoIngresso());
+        String evento = reserva.nomeEvento();
+        String imagem = reserva.imagemDivulgacao();
+        emailService.ingresso(c.getEmail(), c.getNome(), reserva.getNomeCliente(), evento, quando, imagem, c.getCodigoIngresso());
         if (antes != StatusReserva.CONFIRMADA && reserva.getStatus() == StatusReserva.CONFIRMADA) {
             UsuarioModel dono = reserva.getUsuario();
-            emailService.mesaLiberada(dono.getEmail(), dono.getNome(), quando, Boolean.TRUE.equals(reserva.getExclusiva()));
+            emailService.mesaLiberada(dono.getEmail(), dono.getNome(), evento, quando, imagem, Boolean.TRUE.equals(reserva.getExclusiva()));
         }
     }
 
