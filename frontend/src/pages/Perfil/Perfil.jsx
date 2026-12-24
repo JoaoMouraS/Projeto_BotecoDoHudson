@@ -284,6 +284,19 @@ const Perfil = () => {
           </div>
         </section>
 
+        {/* ---------------- Privacidade (LGPD) ---------------- */}
+        <section className="perfil-secao">
+          <h2>PRIVACIDADE</h2>
+          <p className="perfil-vazio">
+            Você pode baixar uma cópia de tudo o que guardamos sobre você. Veja a{' '}
+            <Link to="/privacidade">Política de Privacidade</Link>.
+          </p>
+          <div className="perfil-acoes">
+            {/* Link direto: o navegador baixa o JSON usando o cookie de sessão. */}
+            <a className="btn-secundario" href="/api/usuarios/me/dados" download>BAIXAR MEUS DADOS</a>
+          </div>
+        </section>
+
         {usuario.role !== 'ADMIN' && (
           <section className="perfil-secao perfil-secao--perigo">
             <details>

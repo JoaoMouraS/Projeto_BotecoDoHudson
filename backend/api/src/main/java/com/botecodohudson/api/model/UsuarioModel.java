@@ -8,6 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -48,6 +49,16 @@ public class UsuarioModel implements UserDetails {
 
     /** Foto de perfil (tabela imagens). Aparece no link de convite das reservas. */
     private UUID fotoId;
+
+    /** LGPD: quando e qual versão da Política de Privacidade a pessoa aceitou. */
+    private Instant privacidadeAceitaEm;
+
+    @Column(length = 20)
+    private String privacidadeVersao;
+
+    /** Preenchido pelo banco; usado pela retenção (contas nunca confirmadas). */
+    @Column(insertable = false, updatable = false)
+    private Instant criadoEm;
 
     /** Muda quando a senha é trocada: tokens com versão antiga deixam de valer. */
     @Column(nullable = false)

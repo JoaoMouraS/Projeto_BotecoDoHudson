@@ -189,3 +189,23 @@ width: 100%;
     gap: 8px;
   }
 }
+.cadastro-aceite {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 4px 0 20px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.cadastro-aceite input {
+  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+}
+
+.cadastro-aceite a {
+  color: var(--color-accent-2);
+  text-decoration: underline;
+}

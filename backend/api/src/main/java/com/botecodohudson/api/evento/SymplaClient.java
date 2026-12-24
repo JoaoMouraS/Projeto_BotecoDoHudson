@@ -26,6 +26,8 @@ public class SymplaClient {
     private static final Logger log = LoggerFactory.getLogger(SymplaClient.class);
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final int MAX_PAGINAS = 10;
+    private static final java.time.format.DateTimeFormatter FORMATO_SYMPLA =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public record EventoSympla(String id, String nome, String descricao, LocalDateTime inicio,
                                String imagem, String url, boolean cancelado, boolean privado, boolean publicado) {
@@ -44,35 +46,48 @@ public class SymplaClient {
 
     public List<EventoSympla> eventosFuturos() {
         List<EventoSympla> eventos = new ArrayList<>();
-        String desde = LocalDate.now(Horario.FUSO).atStartOfDay().toString();
+        // API v3: datas no formato "yyyy-MM-dd HH:mm:ss" (horário de Brasília) e traz a descrição.
+        String desde = LocalDate.now(Horario.FUSO).atStartOfDay().format(FORMATO_SYMPLA);
         for (int pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
             String uri = UriComponentsBuilder.fromUriString(app.symplaUrl())
                     .queryParam("published", "true")
                     .queryParam("from", desde)
-                    .queryParam("timezone", "America/Sao_Paulo")
-                    .queryParam("sort", "asc")
+                    .queryParam("sort", "ASC")
                     .queryParam("field_sort", "start_date")
                     .queryParam("page", pagina)
                     .queryParam("page_size", 100)
+                    .encode()
                     .build().toUriString();
-            String corpo = http.get().uri(uri).header("s_token", app.symplaToken()).retrieve().body(String.class);
-            JsonNode raiz = JSON.readTree(corpo);
-            for (JsonNode e : raiz.path("data")) {
-                eventos.add(new EventoSympla(
-                        texto(e, "id"),
-                        texto(e, "name"),
-                        semHtml(texto(e, "detail")),
-                        data(texto(e, "start_date")),
-                        texto(e, "image"),
-                        texto(e, "url"),
-                        e.path("cancelled").asInt(0) == 1,
-                        e.path("private_event").asInt(0) == 1,
-                        e.path("published").asInt(1) == 1));
-            }
-            if (!raiz.path("pagination").path("has_next").asBoolean(false)) break;
+            String corpo = http.get().uri(java.net.URI.create(uri)).header("s_token", app.symplaToken())
+                    .retrieve().body(String.class);
+            Pagina p = ler(corpo);
+            eventos.addAll(p.eventos());
+            if (!p.temProxima()) break;
         }
         log.info("Sympla: {} eventos lidos.", eventos.size());
         return eventos;
+    }
+
+    record Pagina(List<EventoSympla> eventos, boolean temProxima) {
+    }
+
+    /** Converte uma página da resposta do Sympla (separado para poder testar). */
+    static Pagina ler(String json) {
+        JsonNode raiz = JSON.readTree(json);
+        List<EventoSympla> eventos = new ArrayList<>();
+        for (JsonNode e : raiz.path("data")) {
+            eventos.add(new EventoSympla(
+                    texto(e, "id"),
+                    texto(e, "name") == null ? null : texto(e, "name").trim().replaceAll("\\s{2,}", " "),
+                    semHtml(texto(e, "detail")),
+                    data(texto(e, "start_date")),
+                    texto(e, "image"),
+                    texto(e, "url"),
+                    e.path("cancelled").asInt(0) == 1,
+                    e.path("private_event").asInt(0) == 1,
+                    e.path("published").asInt(1) == 1));
+        }
+        return new Pagina(eventos, raiz.path("pagination").path("has_next").asBoolean(false));
     }
 
     private static String texto(JsonNode n, String campo) {

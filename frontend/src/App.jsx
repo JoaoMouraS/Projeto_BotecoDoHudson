@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import Perfil from "./pages/Perfil/Perfil";
 import Convite from "./pages/Convite/Convite";
 import Ingresso from "./pages/Ingresso/Ingresso";
+import Privacidade from "./pages/Privacidade/Privacidade";
 import VerificarEmail from "./pages/Conta/VerificarEmail";
 import EsqueciSenha from "./pages/Conta/EsqueciSenha";
 import RedefinirSenha from "./pages/Conta/RedefinirSenha";
@@ -47,6 +48,7 @@ export default function App() {
           {/* Link público que o anfitrião manda para os amigos */}
           <Route path="/convite/:codigo" element={<Convite />} />
           <Route path="/ingresso/:codigo" element={<Ingresso />} />
+          <Route path="/privacidade" element={<Privacidade />} />
           {/* Destinos dos links enviados por e-mail */}
           <Route path="/verificar-email" element={<VerificarEmail />} />
           <Route path="/confirmar-convite" element={<ConfirmarConvite />} />
