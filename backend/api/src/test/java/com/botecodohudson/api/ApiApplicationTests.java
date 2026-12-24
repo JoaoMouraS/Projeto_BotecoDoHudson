@@ -95,6 +95,10 @@ class ApiApplicationTests {
     ReservaRepository reservaRepository;
     @Autowired
     TransactionTemplate tx;
+    @Autowired
+    com.botecodohudson.api.service.RetencaoService retencaoService;
+    @jakarta.persistence.PersistenceContext
+    jakarta.persistence.EntityManager em;
 
     @BeforeEach
     void limpar() {
@@ -108,7 +112,7 @@ class ApiApplicationTests {
         Navegador nav = new Navegador();
         String email = unico("malandro");
         var resp = nav.post("/api/usuarios/cadastrar",
-                "{\"nome\":\"Malandro\",\"email\":\"" + email + "\",\"senha\":\"12345678\",\"role\":\"ADMIN\"}");
+                "{\"nome\":\"Malandro\",\"email\":\"" + email + "\",\"senha\":\"12345678\",\"role\":\"ADMIN\",\"aceitouPrivacidade\":true}");
         assertThat(resp.statusCode()).isEqualTo(201);
         assertThat(resp.body()).doesNotContain("senha").doesNotContain("$2a$");
         assertThat(json(resp).get("role").asString()).isEqualTo("USER");
@@ -220,6 +224,57 @@ class ApiApplicationTests {
         assertThat(nav.enviar("DELETE", "/api/usuarios/me", "{\"senha\":\"errada\"}", true).statusCode()).isEqualTo(403);
         assertThat(nav.enviar("DELETE", "/api/usuarios/me", "{\"senha\":\"senha-forte-123\"}", true).statusCode()).isEqualTo(204);
         assertThat(new Navegador().getBytes(fotoUrl).statusCode()).isEqualTo(404); // foto apagada junto
+    }
+
+    // ================================================================ LGPD
+
+    @Test
+    void cadastroSemAceitarPrivacidadeERecusado() throws Exception {
+        var r = new Navegador().post("/api/usuarios/cadastrar",
+                "{\"nome\":\"Sem aceite\",\"email\":\"" + unico("sem") + "\",\"senha\":\"12345678\"}");
+        assertThat(r.statusCode()).isEqualTo(400);
+        assertThat(r.body()).contains("aceitouPrivacidade");
+    }
+
+    @Test
+    void exportarMeusDadosNaoTemSenha() throws Exception {
+        String email = unico("lia");
+        Navegador nav = contaVerificada("Lia", email);
+        var r = nav.get("/api/usuarios/me/dados");
+        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(r.headers().firstValue("content-disposition").orElse("")).contains("attachment");
+        assertThat(json(r).get("perfil").get("email").asString()).isEqualTo(email);
+        assertThat(json(r).get("privacidadeVersao").asString()).isNotBlank();
+        assertThat(r.body()).doesNotContain("$2a$").doesNotContain("tokenVersao");
+        assertThat(new Navegador().get("/api/usuarios/me/dados").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void retencaoAnonimizaConvidadosAntigosEApagaContasNaoConfirmadas() throws Exception {
+        long evento = criarEvento(LocalDate.now(SP).plusDays(9));
+        Navegador ana = contaVerificada("Rita", unico("rita"));
+        JsonNode reserva = json(ana.post("/api/reservas", reservaEvento(evento, 8)));
+        Navegador amigo = new Navegador();
+        String emailAmigo = unico("velho");
+        amigo.post("/api/convites/" + reserva.get("codigoConvite").asString(), conviteJson("Velho Amigo", emailAmigo));
+        String ingresso = json(amigo.post("/api/convites/confirmar",
+                "{\"token\":\"" + token(esperarEmail(emailAmigo, "te chamou")) + "\"}")).get("codigoIngresso").asString();
+
+        String naoConfirmou = unico("fantasma");
+        new Navegador().cadastrar("Fantasma", naoConfirmou, "senha-forte-123");
+
+        // Simula o tempo passando: reserva de 200 dias atrás e conta criada há 40 dias.
+        tx.executeWithoutResult(s -> {
+            reservaRepository.findById(reserva.get("id").asLong()).orElseThrow()
+                    .setDataReserva(LocalDateTime.now(SP).minusDays(200));
+            em.createNativeQuery("update boteco.usuarios set criado_em = now() - interval '40 days' where email = :e")
+                    .setParameter("e", naoConfirmou).executeUpdate();
+        });
+        retencaoService.executar();
+
+        assertThat(json(new Navegador().get("/api/ingressos/" + ingresso)).get("convidado").asString()).isEqualTo("Convidado");
+        assertThat(new Navegador().post("/api/login", "{\"email\":\"" + naoConfirmou + "\",\"senha\":\"senha-forte-123\"}")
+                .statusCode()).isEqualTo(401);
     }
 
     // ================================================================ reservas por evento + convites
@@ -503,7 +558,7 @@ class ApiApplicationTests {
 
         void cadastrar(String nome, String email, String senha) throws Exception {
             var r = post("/api/usuarios/cadastrar",
-                    "{\"nome\":\"" + nome + "\",\"email\":\"" + email + "\",\"senha\":\"" + senha + "\"}");
+                    "{\"nome\":\"" + nome + "\",\"email\":\"" + email + "\",\"senha\":\"" + senha + "\",\"aceitouPrivacidade\":true}");
             assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
         }
 

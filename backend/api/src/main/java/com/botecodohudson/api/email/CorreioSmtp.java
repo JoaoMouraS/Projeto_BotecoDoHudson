@@ -51,6 +51,8 @@ public class CorreioSmtp implements Correio {
             helper.setTo(email.para());
             helper.setSubject(email.assunto());
             helper.setText(email.html(), true);
+            // Brevo agrupa relatórios/logs por esta etiqueta (Transactional > Logs/Statistics).
+            if (email.tag() != null) msg.addHeader("X-Mailin-Tag", email.tag());
             sender.send(msg);
         } catch (Exception e) {
             // Não loga o destinatário nem o conteúdo (dados pessoais / links).

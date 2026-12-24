@@ -168,7 +168,8 @@ const Convite = () => {
                     value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} />
                 </div>
                 <p className="convite-privacidade">
-                  Seus dados só são usados para esta reserva. Na lista pública aparece só o seu primeiro nome.
+                  Seus dados só são usados para esta reserva. Na lista pública aparece só o seu primeiro nome.{' '}
+                  <Link to="/privacidade">Política de Privacidade</Link>.
                 </p>
                 <button type="submit" className="btn-submit" disabled={enviando}>
                   {enviando ? 'ENVIANDO...' : 'RETIRAR MEU CONVITE'}
