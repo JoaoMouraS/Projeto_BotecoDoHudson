@@ -207,13 +207,17 @@ Prazos (configuráveis em `application.properties`, prefixo `app.lgpd`):
 
 ## Parte 4 — GitHub
 
-O repositório é **público**. O histórico antigo ainda contém:
-- o `.env` antigo com a senha do admin de antes (**não é mais a senha em uso**);
-- o `application.properties` antigo, com seu e-mail pessoal e a senha padrão `***REMOVIDO***`.
+Em 24/12/2026 o histórico do repositório foi limpo com `git filter-repo`:
+- o `backend/api/.env` foi removido de **todos** os commits;
+- a senha antiga do admin, o segredo antigo do JWT e o e-mail pessoal viraram `***REMOVIDO***`.
 
-Nada disso dá acesso ao site hoje (todos os segredos foram trocados). Ainda assim:
-- se você usou aquela senha antiga em **qualquer outro lugar** (e-mail, redes sociais), troque lá;
+Nenhum segredo **atual** (senha do banco, JWT, token do Sympla) chegou a ir para o git.
+
+Cuidados que continuam valendo:
+- se você usou a senha antiga do admin em **qualquer outro lugar** (e-mail, redes sociais), troque lá;
 - ative em **Settings → Code security** o *Secret scanning* e o *Push protection*: o GitHub
   bloqueia o push se você tentar enviar uma senha ou chave;
-- para apagar de vez do histórico é preciso reescrevê-lo (`git filter-repo` + force push).
-  Isso muda os commits de todo mundo que clonou o projeto, então faça só se for necessário.
+- quem já tinha clonado o projeto precisa clonar de novo (os commits mudaram de código);
+- o GitHub ainda pode guardar cópias antigas por algum tempo (cache de pull requests). Para
+  apagar de vez, abra um chamado em **support.github.com** → "Remove sensitive data" e informe
+  os commits antigos.
