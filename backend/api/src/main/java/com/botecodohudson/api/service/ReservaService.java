@@ -191,9 +191,10 @@ public class ReservaService {
 
     /**
      * Dias de evento: depois do horário limite (20h), reservas sem check-in são
-     * liberadas (EXPIRADA). Roda a cada 5 minutos.
+     * liberadas (EXPIRADA). Roda a cada 5 minutos, só das 20h à 0h55: fora desse
+     * horário não há o que liberar, e o banco (Neon) pode dormir.
      */
-    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT5M")
+    @Scheduled(cron = "0 */5 0,20-23 * * *", zone = "America/Sao_Paulo")
     @Transactional
     public int liberarMesasSemCheckIn() {
         List<ReservaModel> vencidas = reservaRepository

@@ -7,8 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * MODO LOCAL — roda a API com um PostgreSQL embutido, sem precisar do Supabase.
- * Útil quando o Supabase está fora do ar/pausado ou para desenvolver offline.
+ * MODO LOCAL — roda a API com um PostgreSQL embutido, sem precisar do banco na nuvem.
+ * Útil quando o banco na nuvem está fora do ar ou para desenvolver offline.
  *
  *   cd backend/api && ./mvnw spring-boot:test-run -Dspring-boot.run.main-class=com.botecodohudson.api.ApiLocal
  *

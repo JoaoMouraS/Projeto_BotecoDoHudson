@@ -1,6 +1,6 @@
 import axios from "axios";
 
-// O front NUNCA fala direto com o banco/Supabase: tudo passa pela API Spring.
+// O front NUNCA fala direto com o banco de dados: tudo passa pela API Spring.
 // Mesma origem (proxy do Vite em dev): nada de URL nem chave em variável de ambiente.
 //
 // Segurança da sessão:

@@ -42,7 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Testes ponta a ponta contra um PostgreSQL real embutido (mesmas migrações do Supabase).
+ * Testes ponta a ponta contra um PostgreSQL real embutido (mesmas migrações da produção).
  * HTTP de verdade com cookies e CSRF, como o navegador. E-mails caem numa "caixa" de teste.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
