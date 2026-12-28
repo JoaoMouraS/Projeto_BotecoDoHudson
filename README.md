@@ -53,7 +53,7 @@ A pasta de wireframes do projeto contém as telas iniciais da interface:
 
 ## Como rodar localmente
 
-Arquitetura: **React (frontend) → API Spring Boot (backend) → PostgreSQL no Supabase**.
+Arquitetura: **React (frontend) → API Spring Boot (backend) → PostgreSQL no Neon**.
 O frontend nunca acessa o banco direto; só a API conhece as credenciais.
 
 1. **Backend**: copie `backend/api/.env.example` para `backend/api/.env` e preencha.
@@ -69,7 +69,7 @@ O frontend nunca acessa o banco direto; só a API conhece as credenciais.
    ```
    Para testar no celular na mesma rede Wi-Fi: abra `http://IP-DO-COMPUTADOR:5173`
    e use `APP_URL=http://IP-DO-COMPUTADOR:5173` no `.env`.
-3. **Testes** (PostgreSQL embutido, não tocam no Supabase):
+3. **Testes** (PostgreSQL embutido, não tocam no banco da nuvem):
    ```bash
    cd backend/api && ./mvnw test
    ```
@@ -78,6 +78,8 @@ Regras de reserva (mínimos de pessoas, horário limite de chegada, mesas por ev
 ficam em `backend/api/src/main/resources/application.properties`, prefixo `app.reservas`.
 
 ## Publicar (link de convite funcionando em qualquer celular)
+
+Passo a passo completo: [GUIA-PUBLICAR-SITE.md](documentacao/GUIA-PUBLICAR-SITE.md).
 
 O `Dockerfile` na raiz gera **um único serviço**: o site React fica embutido no Spring,
 então site e API respondem no mesmo endereço (necessário para o login por cookie).
@@ -89,7 +91,8 @@ então site e API respondem no mesmo endereço (necessário para o login por coo
 
 ## Guias
 
-- [E-mails (Brevo), segurança do Supabase e LGPD](documentacao/GUIA-EMAIL-SEGURANCA-LGPD.md)
+- [Colocar o site no ar (Neon, Render, domínio, Brevo, LGPD)](documentacao/GUIA-PUBLICAR-SITE.md)
+- [E-mails (Brevo), segurança do banco e LGPD](documentacao/GUIA-EMAIL-SEGURANCA-LGPD.md)
 
 ## Status do projeto
 

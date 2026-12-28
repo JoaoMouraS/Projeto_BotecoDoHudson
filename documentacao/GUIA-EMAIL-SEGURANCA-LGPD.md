@@ -1,4 +1,4 @@
-# Guia: e-mails (Brevo), segurança do Supabase e LGPD
+# Guia: e-mails (Brevo), segurança do banco (Neon) e LGPD
 
 Guia prático do Boteco do Hudson. Cada seção explica **o que fazer** e **por quê**.
 
@@ -87,90 +87,49 @@ troca de senha passam pelos servidores do Brevo antes de chegar ao site.
 
 ---
 
-## Parte 2 — Supabase sem vazamento
+## Parte 2 — Banco de dados (Neon) sem vazamento
+
+O passo a passo de criação do banco está no
+[guia de publicação](GUIA-PUBLICAR-SITE.md#2-banco-de-dados-no-neon). Aqui fica o **porquê** de cada proteção.
 
 ### Como o site já protege o banco
 
-- O site **não usa** a API pública do Supabase (a "chave publishable"). Só o backend acessa
-  o banco, com usuário e senha que ficam no `.env`.
-- As tabelas do site ficam no schema **`boteco`**, que não é exposto pela API do Supabase.
-- RLS (Row Level Security) está ligado em todas as tabelas, sem nenhuma regra de acesso
-  liberado. Mesmo que alguém exponha o schema por engano, nada sai.
-- As roles públicas do Supabase (`anon` e `authenticated`) não têm permissão nem para
-  **entrar** no schema `boteco`.
+- O navegador **nunca** fala com o banco. Só o backend (Spring) conecta, com usuário e senha
+  que ficam no `.env` (no computador) e nas variáveis da hospedagem (em produção).
+- A conexão é sempre criptografada (`sslmode=require`; o Neon nem aceita sem SSL).
+- As tabelas ficam no schema `boteco`, criadas e versionadas pelo Flyway
+  (`backend/api/src/main/resources/db/migration`). Ninguém cria tabela "na mão".
+- RLS (Row Level Security) está ligado nas tabelas, sem regras de acesso: se um dia alguém ligar
+  uma API pública no banco por engano, nenhuma linha sai.
+- Senhas dos usuários ficam só em hash BCrypt. Fotos são reprocessadas (sem GPS/metadados).
 
-Auditoria feita em 26/11/2026 (somente leitura):
+### O que configurar (e manter) no Neon
 
-| Verificação | Resultado |
-|---|---|
-| RLS ligado nas tabelas do site | ✅ todas |
-| `anon`/`authenticated` acessam `boteco`? | ✅ não |
-| Senhas guardadas em texto? | ✅ nenhuma (3 de 3 em hash BCrypt) |
-| Tabela `public.gallery_photos` | ✅ só leitura de fotos publicadas |
-| **Storage: upload sem login** | ❌ **qualquer pessoa pode enviar arquivos** |
-| **Storage: listagem de `profile-images`** | ❌ **qualquer pessoa pode listar** |
+| Onde | O que fazer | Por quê |
+|---|---|---|
+| Conta | Ativar verificação em duas etapas (ou entrar pelo GitHub com 2FA) | Quem entra na conta vê todos os dados |
+| Project settings → **Data API** | Deixar **desligada** | É uma API REST pública do banco; o site não usa |
+| **Neon Auth** | Não ativar | O login do site é próprio (backend) |
+| Roles | Uma só role (`neondb_owner`), senha só no `.env` e na hospedagem | Menos senhas = menos vazamento |
+| Roles → **Reset password** | Usar se a senha aparecer em print, chat ou commit | A senha antiga para de funcionar na hora |
+| **Branches** | Não criar branch do banco de produção para testes | Branch copia os dados pessoais dos clientes |
+| **Usage** | Olhar uma vez por semana no 1º mês | O plano grátis tem 100 horas de computação/mês |
+| Settings → **IP Allow** (planos pagos) | Liberar só o IP da hospedagem | Camada extra; exige plano pago e IP fixo |
 
-### Passo 1 — Corrigir o Storage (importante)
+### Backups
 
-Hoje existe uma regra que deixa **qualquer pessoa, sem login**, enviar arquivos sem limite
-de tamanho ou de tipo para `event-images` e `profile-images`. Alguém pode usar isso para
-hospedar arquivos maliciosos no seu projeto ou estourar sua cota. O site **não usa** o
-Storage (as fotos ficam no banco, tratadas pelo backend).
+No Neon, o "backup" é o **histórico de restauração** (restore window): dá para voltar o banco
+para um momento do passado dentro dessa janela. No plano grátis a janela é curta (horas).
+Quando o site tiver clientes de verdade, vale subir para um plano pago com janela maior, ou
+fazer um `pg_dump` semanal guardado em local seguro (criptografado: ele contém dados pessoais).
 
-No Supabase: **SQL Editor** → **New query** → cole e rode:
+### Região (LGPD)
 
-```sql
--- 1) Ninguém anônimo envia arquivo
-drop policy if exists "Uploads de imagens do site" on storage.objects;
-
--- 2) Bucket público já serve o arquivo pela URL pública sem precisar de policy.
---    A policy de SELECT só servia para LISTAR tudo o que há no bucket. Remova:
-drop policy if exists "Imagens publicas podem ser lidas" on storage.objects;
-
--- 3) Limite de tamanho (5 MB) e só imagens
-update storage.buckets
-   set file_size_limit = 5242880,
-       allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
- where id in ('gallery', 'event-images', 'profile-images');
-```
-
-Depois disso, as imagens da galeria continuam abrindo pela URL pública, mas ninguém lista,
-envia ou apaga arquivos. Se no futuro algum sistema precisar enviar arquivos, ele deve usar
-a chave secreta **no servidor**, nunca no navegador.
-
-Os buckets `profile-images` e `event-images` estão vazios e o site não os usa: se nada mais
-depender deles, apague em **Storage** → bucket → **Delete bucket**.
-
-### Passo 2 — Desligar o que não é usado
-
-- **Settings → API (Data API):** se nada usa a API REST do Supabase, desative-a. A tabela
-  `gallery_photos` sugere que algum sistema lê a galeria por ela; confirme antes.
-  Se precisar mantê-la, deixe em "Exposed schemas" **só** `public` (nunca `boteco`).
-- **Chaves de API:** a chave **secret / service_role** dá acesso total ao banco. Ela nunca
-  pode aparecer no frontend, no git ou em print.
-
-### Passo 3 — Conexão e acesso
-
-- **Database → Settings → SSL Configuration:** ative **Enforce SSL**. O backend já usa
-  `sslmode=require`.
-- **Network Restrictions** (opcional): libere só o IP do servidor do site e o seu. Ajuda
-  muito, mas exige IP fixo na hospedagem.
-- **Senha do banco:** só no `.env` e nas variáveis da hospedagem. Se ela aparecer em algum
-  lugar, troque em **Database → Settings → Reset database password** e atualize o `.env`.
-
-### Passo 4 — Conta e monitoramento
-
-- Ative a **verificação em duas etapas** na conta do Supabase (e também no GitHub, no
-  Brevo, no Sympla e no registro do domínio).
-- Abra **Advisors → Security Advisor** de vez em quando e resolva os avisos.
-- **Backups:** confira em **Database → Backups** a política do seu plano.
-
-### Passo 5 — Região do servidor (LGPD)
-
-O projeto atual está em **ca-central-1 (Canadá)**. A LGPD permite guardar dados fora do Brasil
-(art. 33), mas guardar no Brasil é mais simples. Enquanto o banco só tem dados de teste, vale
-criar um projeto novo na região **South America (São Paulo)** e trocar as variáveis
-`SUPABASE_DB_*` no `.env`. O Flyway recria todas as tabelas sozinho na primeira execução.
+O banco deve ficar **perto da hospedagem**, não do cliente: cada página faz várias consultas,
+e com o banco em São Paulo e o servidor nos EUA cada consulta atravessa o continente.
+Como as hospedagens simples (Render, Railway) não têm servidor no Brasil, o recomendado é
+**banco e site nos EUA (Virgínia)**. A LGPD permite isso (art. 33), desde que a Política de
+Privacidade informe — a página `/privacidade` já tem o parágrafo sobre transferência internacional.
 
 ---
 
