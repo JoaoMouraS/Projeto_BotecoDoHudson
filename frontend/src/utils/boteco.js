@@ -7,6 +7,7 @@ export const BOTECO = {
   cidadeUf: "Belo Horizonte, MG",
   cep: "30514-020",
   telefones: ["(31) 98743-0786", "(31) 98488-3628"],
+  emailPrivacidade: "botecodohudsonbth@gmail.com",
   instagram: "botecodohudson",
   razaoSocial: "Hudson Fernando dos Santos",
   cnpj: "28.569.356/0001-60",

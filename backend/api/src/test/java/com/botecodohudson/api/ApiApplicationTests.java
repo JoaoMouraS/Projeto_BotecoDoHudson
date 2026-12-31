@@ -571,4 +571,15 @@ class ApiApplicationTests {
             return URI.create("http://localhost:" + porta + caminho);
         }
     }
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder codificador;
+
+    @Test
+    void hashFalsoDoLoginTemOMesmoCustoDasSenhasReais() {
+        String falso = (String) org.springframework.test.util.ReflectionTestUtils.getField(
+                com.botecodohudson.api.controller.AuthController.class, "HASH_FALSO");
+        // "$2a$12$": versão e custo iguais, para o login demorar o mesmo com ou sem conta.
+        assertThat(falso).hasSize(60).startsWith(codificador.encode("qualquer").substring(0, 7));
+    }
 }
