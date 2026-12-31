@@ -96,7 +96,7 @@
 .agenda-details {
   display: flex;
   gap: 20px;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
 }
 
@@ -221,10 +221,20 @@
   min-height: 300px;
 }
 
-.eventos-hero__sombra {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(18, 12, 8, 0.15), rgba(18, 12, 8, 0.95));
+/* Cartaz e texto lado a lado; no celular, cartaz em cima e texto embaixo. */
+.eventos-hero--cartaz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 48px 5%;
+}
+
+.eventos-hero__cartaz {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
 }
 
 .eventos-hero .hero-content {
@@ -279,8 +289,26 @@
   text-decoration: none;
 }
 
+@media (max-width: 1024px) {
+  .eventos-hero--cartaz {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
+  .eventos-hero__cartaz {
+    border-radius: 0;
+  }
+}
+
 @media (max-width: 680px) {
   .eventos-hero .hero-content {
     padding: 24px;
+  }
+
+  .eventos-hero__acoes a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }

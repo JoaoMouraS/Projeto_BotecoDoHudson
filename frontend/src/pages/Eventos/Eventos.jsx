@@ -30,8 +30,9 @@ const Eventos = () => {
       <Header />
       <div className="eventos-container">
         {destaque ? (
-          <section className="eventos-hero" style={destaque.imagemUrl ? { backgroundImage: `url(${destaque.imagemUrl})` } : undefined}>
-            <div className="eventos-hero__sombra" />
+          <section className={`eventos-hero${destaque.imagemUrl ? ' eventos-hero--cartaz' : ''}`}>
+            {/* O cartaz já traz texto: aparece inteiro, sem nada escrito por cima. */}
+            {destaque.imagemUrl && <img className="eventos-hero__cartaz" src={destaque.imagemUrl} alt={`Cartaz: ${destaque.nome}`} />}
             <div className="hero-content">
               <span className="subtitle">PRÓXIMO EVENTO · {fmt(destaque.dataInicio).extenso.toUpperCase()}</span>
               <h1>{destaque.nome}</h1>
