@@ -1,0 +1,22 @@
+.mesa-reservada {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mesa-reservada__placa {
+  font-family: var(--font-display);
+  font-size: 29px;
+  letter-spacing: 2px;
+  fill: #f9be79;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mesa-reservada__confete {
+    animation: mesa-confete 2.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes mesa-confete {
+  to { transform: translateY(12px); }
+}

@@ -1,0 +1,55 @@
+.moldura-foto {
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 16px;
+}
+
+.moldura-foto canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.moldura-foto__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.moldura-foto__opcoes button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.moldura-foto__opcoes button[aria-pressed="true"] {
+  background: var(--caramelo);
+  border-color: var(--caramelo);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.moldura-foto__ajustes label {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+.moldura-foto .moldura-foto__ajustes input[type="range"] {
+  width: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  accent-color: var(--laranja);
+}

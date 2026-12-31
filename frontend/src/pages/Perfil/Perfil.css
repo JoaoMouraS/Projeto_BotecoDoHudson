@@ -333,10 +333,17 @@
 }
 
 .perfil-capa img {
-  width: 120px;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  width: 160px;
+  height: auto;
   border-radius: var(--radius-sm);
+}
+
+.perfil-capa__editor {
+  width: 100%;
+}
+
+.perfil-capa__editor > button {
+  margin-right: 10px;
 }
 
 .perfil-pendentes {

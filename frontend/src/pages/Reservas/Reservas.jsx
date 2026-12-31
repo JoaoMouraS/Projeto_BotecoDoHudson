@@ -2,10 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Header from "../../components/Header/Header";
 import ConviteCard from '../../components/ConviteCard/ConviteCard';
+import Bandeirinhas from '../../components/Bandeirinhas/Bandeirinhas';
+import MesaReservada from '../../components/MesaReservada/MesaReservada';
+import MolduraFoto from '../../components/MolduraFoto/MolduraFoto';
 import { useAuth } from '../../context/AuthContext';
 import api, { mensagemDeErro } from '../../services/api';
 import { prazoPorExtenso } from '../../utils/convite';
 import { formDataComArquivo, prepararImagem } from '../../utils/imagem';
+import { canvasParaArquivo } from '../../utils/moldura';
 import { BOTECO, linkWhatsApp } from '../../utils/boteco';
 import { RECADOS_ANIVERSARIO } from '../../utils/recados';
 import './Reservas.css';
@@ -46,7 +50,8 @@ const Reservas = () => {
   const [buscando, setBuscando] = useState(false);
 
   const [form, setForm] = useState({ nomeCliente: '', telefone: '', quantidadePessoas: '', aniversario: false, mensagem: '' });
-  const [capa, setCapa] = useState(null); // { arquivo, preview }
+  const [capa, setCapa] = useState(null); // foto escolhida, ainda sem moldura
+  const molduraRef = useRef(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [reservaCriada, setReservaCriada] = useState(null);
@@ -114,8 +119,7 @@ const Reservas = () => {
     e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     try {
-      const pronto = await prepararImagem(arquivo, 1600);
-      setCapa({ arquivo: pronto, preview: URL.createObjectURL(pronto) });
+      setCapa(await prepararImagem(arquivo, 1600));
     } catch (err) {
       setErro(err.message);
     }
@@ -139,15 +143,16 @@ const Reservas = () => {
     }
     setEnviando(true);
     try {
+      const fotoPronta = capa && form.aniversario ? await canvasParaArquivo(molduraRef.current) : null;
       const corpo = {
         ...form,
         quantidadePessoas: Number(form.quantidadePessoas),
         ...(escolha.tipo === 'evento' ? { eventoId: escolha.evento.id } : { exclusiva: true, data: escolha.data }),
       };
       let { data } = await api.post('/api/reservas', corpo);
-      if (capa && form.aniversario) {
+      if (fotoPronta) {
         try {
-          ({ data } = await api.post(`/api/reservas/${data.id}/capa`, formDataComArquivo(capa.arquivo)));
+          ({ data } = await api.post(`/api/reservas/${data.id}/capa`, formDataComArquivo(fotoPronta)));
         } catch {
           setErro('Reserva criada, mas a foto não subiu. Tente de novo pelo seu perfil.');
         }
@@ -175,12 +180,14 @@ const Reservas = () => {
       <Header />
       <div className="reservas-container">
         <div className="reservas-header">
-          <span className="subtitle">GARANTA SUA MESA</span>
+          <div className="reservas-header__texto">
           <h1>RESERVA SEM <span className="text-orange">APERREIO.</span></h1>
           <p className="reservas-intro">
             Escolha um evento da casa ou uma data. Você recebe um link para chamar a roda e, quando a turma confirma,
             a mesa é sua.
           </p>
+          </div>
+          <MesaReservada />
           <blockquote className="reservas-aspas">
             <p>
               Mesa para duas ou três pessoas, ou só quer trocar uma ideia com a gente antes? Chama no WhatsApp.
@@ -236,7 +243,8 @@ const Reservas = () => {
         </section>
 
         {/* ---------------- 2. Outra data ---------------- */}
-        <section className="reservas-outra-data cartao">
+        <section className="reservas-outra-data">
+          <div className="reservas-varal"><Bandeirinhas /></div>
           <div>
             <h2>QUER OUTRO DIA?</h2>
             <p className="reservas-muted">Veja se tem evento na data ou se dá para fechar a casa para a sua festa.</p>
@@ -348,16 +356,17 @@ const Reservas = () => {
                     <input type="checkbox" id="aniversario" checked={form.aniversario} onChange={atualizar('aniversario')} />
                     <label htmlFor="aniversario">
                       <strong>É ANIVERSÁRIO?</strong>
-                      <span>VOCÊ GANHA UM LINK DE CONVITE COM A SUA FOTO.</span>
+                      <span>VOCÊ GANHA UM LINK DE CONVITE COM A SUA FOTO E MOLDURA DE FESTA.</span>
                     </label>
                   </div>
 
                   {form.aniversario && (
                     <div className="aniversario-extra">
-                      <label className="capa-upload" htmlFor="capa">
-                        {capa ? <img src={capa.preview} alt="Prévia da capa" /> : <span>📸 Escolher foto para o convite</span>}
+                      {capa && <MolduraFoto arquivo={capa} nome={form.nomeCliente} canvasRef={molduraRef} />}
+                      <label className={capa ? 'btn-secundario capa-trocar' : 'capa-upload'} htmlFor="capa">
+                        {capa ? 'TROCAR FOTO' : <span><strong>Escolher foto para o convite</strong>Você põe uma moldura de aniversário nela.</span>}
                       </label>
-                      <input id="capa" type="file" accept="image/*" onChange={escolherCapa} hidden />
+                      <input id="capa" className="campo-foto" type="file" accept="image/*" onChange={escolherCapa} />
                       <div className="form-group">
                         <label htmlFor="mensagem">RECADO PARA OS AMIGOS (OPCIONAL)</label>
                         <div className="recados" role="group" aria-label="Recados prontos">
@@ -462,7 +471,7 @@ const Reservas = () => {
           </details>
           <details>
             <summary>Como funciona o link de aniversário?</summary>
-            <p>Marque “É aniversário?” e envie uma foto sua: ela vira a capa do convite e aparece na prévia quando você manda o
+            <p>Marque “É aniversário?” envie uma foto sua e escolha a moldura: ela vira a capa do convite e aparece na prévia quando você manda o
               link no WhatsApp. Dá para trocar a foto depois pelo perfil.</p>
           </details>
           <details>

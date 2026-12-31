@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header/Header';
+import MolduraFoto from '../../components/MolduraFoto/MolduraFoto';
+import { canvasParaArquivo } from '../../utils/moldura';
 import ConviteCard from '../../components/ConviteCard/ConviteCard';
 import { useAuth } from '../../context/AuthContext';
 import api, { mensagemDeErro } from '../../services/api';
@@ -51,6 +53,10 @@ const Perfil = () => {
     }
   };
 
+  const [capaNova, setCapaNova] = useState(null); // { reservaId, arquivo }: foto escolhida, ainda sem salvar
+  const [salvandoCapa, setSalvandoCapa] = useState(false);
+  const molduraRef = useRef(null);
+
   const removerConvidado = (reservaId) => async (convidado) => {
     if (!window.confirm(`Tirar ${convidado.nome} da lista?`)) return;
     try {
@@ -60,15 +66,28 @@ const Perfil = () => {
     }
   };
 
-  const enviarCapa = (reservaId) => async (e) => {
+  const escolherCapa = (reservaId) => async (e) => {
     const arquivo = e.target.files?.[0];
     e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     try {
-      const pronto = await prepararImagem(arquivo, 1600);
-      trocarReserva((await api.post(`/api/reservas/${reservaId}/capa`, formDataComArquivo(pronto))).data);
+      setErroReservas('');
+      setCapaNova({ reservaId, arquivo: await prepararImagem(arquivo, 1600) });
     } catch (err) {
-      setErroReservas(err.response ? mensagemDeErro(err) : err.message);
+      setErroReservas(err.message);
+    }
+  };
+
+  const salvarCapa = async () => {
+    setSalvandoCapa(true);
+    try {
+      const pronta = await canvasParaArquivo(molduraRef.current);
+      trocarReserva((await api.post(`/api/reservas/${capaNova.reservaId}/capa`, formDataComArquivo(pronta))).data);
+      setCapaNova(null);
+    } catch (err) {
+      setErroReservas(mensagemDeErro(err, 'A foto não subiu. Tente de novo.'));
+    } finally {
+      setSalvandoCapa(false);
     }
   };
 
@@ -217,11 +236,19 @@ const Perfil = () => {
                 </header>
                 {r.aniversario && (
                   <div className="perfil-capa">
-                    {r.capaUrl && <img src={r.capaUrl} alt="Capa do convite" />}
+                    {capaNova?.reservaId === r.id ? (
+                      <div className="perfil-capa__editor">
+                        <MolduraFoto arquivo={capaNova.arquivo} nome={usuario.nome} canvasRef={molduraRef} />
+                        <button type="button" className="btn-submit" onClick={salvarCapa} disabled={salvandoCapa}>
+                          {salvandoCapa ? 'SALVANDO...' : 'SALVAR FOTO'}
+                        </button>
+                        <button type="button" className="btn-secundario" onClick={() => setCapaNova(null)}>CANCELAR</button>
+                      </div>
+                    ) : r.capaUrl && <img src={r.capaUrl} alt="Foto do convite" />}
                     <label className="btn-secundario" htmlFor={`capa-${r.id}`}>
                       {r.capaUrl ? 'TROCAR FOTO DO CONVITE' : '📸 ADICIONAR FOTO AO CONVITE'}
                     </label>
-                    <input id={`capa-${r.id}`} type="file" accept="image/*" hidden onChange={enviarCapa(r.id)} />
+                    <input id={`capa-${r.id}`} type="file" accept="image/*" hidden onChange={escolherCapa(r.id)} />
                   </div>
                 )}
                 <ConviteCard reserva={r} onRemoverConvidado={removerConvidado(r.id)} onAtualizar={trocarReserva} />
