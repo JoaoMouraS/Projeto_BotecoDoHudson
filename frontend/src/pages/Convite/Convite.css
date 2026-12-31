@@ -37,7 +37,7 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .convite-status--confirmada {
@@ -80,7 +80,7 @@
 
 .convite-nomes__anfitriao {
   border-color: var(--color-accent) !important;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .convite-box .form-group {
@@ -120,7 +120,7 @@
 .convite-box .btn-submit {
   display: inline-block;
   background: var(--color-accent);
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   border: none;
   padding: 16px 28px;
   font-weight: 800;
@@ -156,7 +156,7 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .convite-grid > * {
@@ -173,8 +173,8 @@
   display: flex;
   align-items: flex-end;
   background:
-    radial-gradient(500px 300px at 90% 10%, rgba(255, 182, 39, 0.18), transparent 60%),
-    radial-gradient(600px 400px at 0% 100%, rgba(255, 90, 31, 0.22), transparent 60%),
+    radial-gradient(500px 300px at 90% 10%, rgba(249, 190, 121, 0.18), transparent 60%),
+    radial-gradient(600px 400px at 0% 100%, rgba(223, 98, 16, 0.22), transparent 60%),
     var(--color-bg-elevated);
   border: 1px solid var(--color-border);
 }
@@ -190,7 +190,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(18, 12, 8, 0.1) 0%, rgba(18, 12, 8, 0.55) 45%, rgba(18, 12, 8, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(62, 22, 12, 0.1) 0%, rgba(62, 22, 12, 0.55) 45%, rgba(62, 22, 12, 0.96) 100%);
 }
 
 .convite-hero__conteudo {
@@ -213,7 +213,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--color-accent-2);
-  box-shadow: 0 0 0 4px rgba(255, 182, 39, 0.18);
+  box-shadow: 0 0 0 4px rgba(249, 190, 121, 0.18);
   flex-shrink: 0;
 }
 
@@ -294,4 +294,14 @@
 .convite-hero h1 .text-orange {
   text-shadow: none;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+}
+
+/* Convite sem foto nem cartaz: raios da casa no lugar do fundo escuro. */
+.convite-hero:not(:has(.convite-hero__capa)) {
+  background: repeating-conic-gradient(from 0deg at 0% 100%, #df6210 0 6deg, #e8711f 6deg 12deg);
+}
+
+.convite-hero:not(:has(.convite-hero__capa)) :is(.subtitle, .convite-quando, .text-orange) {
+  background: none;
+  color: var(--color-on-accent);
 }

@@ -453,6 +453,49 @@ class ApiApplicationTests {
         assertThat(esperarEmail(DONO, "Reserva cancelada: " + nome).html()).contains("excluiu a conta");
     }
 
+    // ================================================================ fotos dos eventos
+
+    @Test
+    void soAdminPublicaFotosEApagarTiraOArquivoDoAr() throws Exception {
+        Navegador admin = loginAdmin();
+        Navegador visita = new Navegador();
+        String album = "{\"nome\":\"Domingão do Boteco\",\"data\":\"2026-12-27\"}";
+
+        assertThat(visita.get("/api/albuns").statusCode()).isEqualTo(200);
+        assertThat(visita.post("/api/albuns", album).statusCode()).isEqualTo(401);
+        Navegador cliente = contaVerificada("Cliente", unico("fotos"));
+        assertThat(cliente.post("/api/albuns", album).statusCode()).isEqualTo(403);
+
+        var criado = admin.post("/api/albuns", album);
+        assertThat(criado.statusCode()).as(criado.body()).isEqualTo(201);
+        long id = json(criado).get("id").asLong();
+        String envio = "/api/albuns/" + id + "/fotos";
+        assertThat(cliente.upload(envio, "f.png", "image/png", png(50, 50)).statusCode()).isEqualTo(403);
+        assertThat(admin.upload(envio, "f.png", "image/png", "nao sou foto".getBytes()).statusCode()).isEqualTo(400);
+
+        var foto = admin.upload(envio, "f.png", "image/png", png(2000, 1000));
+        assertThat(foto.statusCode()).as(foto.body()).isEqualTo(201);
+        assertThat(admin.upload(envio, "g.png", "image/png", png(300, 300)).statusCode()).isEqualTo(201);
+
+        JsonNode aberto = json(visita.get("/api/albuns/" + id));
+        assertThat(aberto.get("total").asInt()).isEqualTo(2);
+        String url = aberto.get("fotos").get(0).get("url").asString();
+        String mini = aberto.get("fotos").get(0).get("miniaturaUrl").asString();
+        assertThat(ImageIO.read(new java.io.ByteArrayInputStream(visita.getBytes(url).body())).getWidth()).isEqualTo(1400);
+        assertThat(ImageIO.read(new java.io.ByteArrayInputStream(visita.getBytes(mini).body())).getWidth()).isEqualTo(480);
+
+        long fotoId = json(foto).get("id").asLong();
+        assertThat(cliente.enviar("DELETE", "/api/albuns/fotos/" + fotoId, "", true).statusCode()).isEqualTo(403);
+        assertThat(admin.enviar("DELETE", "/api/albuns/fotos/" + fotoId, "", true).statusCode()).isEqualTo(204);
+        assertThat(visita.getBytes(url).statusCode()).isEqualTo(404);
+        assertThat(visita.getBytes(mini).statusCode()).isEqualTo(404);
+
+        String outra = json(visita.get("/api/albuns/" + id)).get("fotos").get(0).get("url").asString();
+        assertThat(admin.enviar("DELETE", "/api/albuns/" + id, "", true).statusCode()).isEqualTo(204);
+        assertThat(visita.get("/api/albuns/" + id).statusCode()).isEqualTo(404);
+        assertThat(visita.getBytes(outra).statusCode()).isEqualTo(404);
+    }
+
     private void prazo(long id, LocalDateTime quando) {
         tx.executeWithoutResult(s -> reservaRepository.findById(id).orElseThrow().setPrazoMeta(quando));
     }

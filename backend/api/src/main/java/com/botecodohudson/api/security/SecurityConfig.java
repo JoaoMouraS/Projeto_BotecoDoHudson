@@ -39,11 +39,11 @@ public class SecurityConfig {
                         "/api/auth/**", "/api/convites/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/usuarios/me", "/api/reservas/regras",
                         "/api/reservas/disponibilidade", "/api/eventos", "/api/convites/*",
-                        "/api/ingressos/*", "/api/imagens/*").permitAll()
-                // Só admin: todas as reservas (nome/telefone dos clientes), check-in e eventos.
+                        "/api/ingressos/*", "/api/imagens/*", "/api/albuns", "/api/albuns/*").permitAll()
+                // Só admin: todas as reservas (nome/telefone dos clientes), check-in, eventos e fotos.
                 .requestMatchers(HttpMethod.GET, "/api/reservas").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/reservas/*/check-in").hasRole("ADMIN")
-                .requestMatchers("/api/eventos/**").hasRole("ADMIN")
+                .requestMatchers("/api/eventos/**", "/api/albuns/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 // Fora de /api: o site (React) e o link curto /c/{codigo}.
                 .anyRequest().permitAll()

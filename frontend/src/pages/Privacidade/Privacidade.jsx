@@ -7,7 +7,7 @@ import "./Privacidade.css";
  * ATENÇÃO: peça a revisão de um advogado.
  * Ao mudar o texto, atualize também VERSAO_PRIVACIDADE no backend (UsuarioController).
  */
-const VERSAO = "31 de dezembro de 2026 (3ª versão do dia)";
+const VERSAO = "31 de dezembro de 2026 (4ª versão do dia)";
 
 export default function Privacidade() {
   return (
@@ -34,6 +34,7 @@ export default function Privacidade() {
               <tr><td>Nome, e-mail e senha (guardada só como hash BCrypt, impossível de reverter)</td><td>Criar e proteger sua conta</td><td>Execução de contrato (V)</td></tr>
               <tr><td>WhatsApp e data de aniversário (opcionais)</td><td>Contato sobre a reserva e preencher formulários</td><td>Execução de contrato (V)</td></tr>
               <tr><td>Foto de perfil e foto de capa (opcionais)</td><td>Aparecer no link de convite que você compartilha</td><td>Consentimento (I) — você envia e pode remover</td></tr>
+              <tr><td>Fotos tiradas nos nossos eventos</td><td>Mostrar as noites da casa e deixar você baixar as suas</td><td>Legítimo interesse (IX) — peça e nós tiramos</td></tr>
               <tr><td>Reservas: nome do responsável, WhatsApp, data, nº de pessoas, recado</td><td>Organizar sua mesa ou evento</td><td>Execução de contrato (V)</td></tr>
               <tr><td>Convidados: nome, e-mail e WhatsApp (opcional)</td><td>Confirmar presença e enviar o ingresso</td><td>Procedimentos a pedido do titular (V)</td></tr>
               <tr><td>Quantidade de ingressos do Sympla ligados ao seu e-mail</td><td>Saber se a mesa atingiu o mínimo para ser liberada</td><td>Execução de contrato (V)</td></tr>
@@ -49,6 +50,10 @@ export default function Privacidade() {
             No link de convite aparecem apenas o <strong>primeiro nome</strong> e a foto de quem reservou, a foto de capa
             (se enviada), o recado e os <strong>primeiros nomes</strong> de quem confirmou presença. E-mails, WhatsApp e
             sobrenomes nunca aparecem. Os links e fotos usam códigos aleatórios impossíveis de adivinhar.
+          </p>
+          <p>
+            As <strong>fotos dos eventos</strong> ficam na página <em>Fotos</em> e qualquer pessoa pode ver e baixar. Não escrevemos o nome
+            de quem aparece e <strong>não usamos reconhecimento facial</strong>.
           </p>
         </section>
 
@@ -77,6 +82,7 @@ export default function Privacidade() {
             <li>Contas que nunca confirmaram o e-mail: apagadas em <strong>30 dias</strong>.</li>
             <li>Convites não confirmados: apagados quando o link vence (24 horas).</li>
             <li>Nome, e-mail e WhatsApp de convidados: anonimizados <strong>180 dias</strong> após a data da reserva.</li>
+            <li>Fotos dos eventos: até a casa apagar o álbum ou alguém que aparece pedir a retirada.</li>
             <li>Reservas e fotos de capa: apagadas <strong>2 anos</strong> após a data da reserva.</li>
           </ul>
         </section>
@@ -97,6 +103,7 @@ export default function Privacidade() {
             <li><strong>Correção:</strong> edite seus dados em <em>Meu perfil</em>.</li>
             <li><strong>Exclusão:</strong> <em>Meu perfil → Excluir minha conta</em> apaga conta, fotos e reservas.</li>
             <li><strong>Revogar consentimento das fotos:</strong> remova a foto a qualquer momento.</li>
+            <li><strong>Apareceu numa foto de evento e não quer?</strong> Abra a foto e toque em <em>Pedir para tirar do site</em>, ou escreva para o encarregado.</li>
             <li>Para qualquer outro pedido ou dúvida, fale com o encarregado pelo e-mail acima. Você também pode reclamar à ANPD.</li>
           </ul>
         </section>

@@ -6,7 +6,7 @@
 }
 
 .text-orange {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .login-left {
@@ -14,16 +14,16 @@
   /* Para usar uma foto real: coloque-a em frontend/public/login-bg.jpg e troque
      este background por `url("/login-bg.jpg") center/cover no-repeat`. */
   background:
-    radial-gradient(700px 500px at 85% 15%, rgba(255, 90, 31, 0.35), transparent 60%),
-    radial-gradient(600px 400px at 10% 90%, rgba(255, 182, 39, 0.18), transparent 60%),
-    linear-gradient(155deg, #2a1a10 0%, var(--color-bg) 70%);
+    radial-gradient(700px 500px at 85% 15%, rgba(223, 98, 16, 0.35), transparent 60%),
+    radial-gradient(600px 400px at 10% 90%, rgba(249, 190, 121, 0.18), transparent 60%),
+    linear-gradient(155deg, #5c2617 0%, var(--color-bg) 70%);
   position: relative;
   display: flex; 
   justify-content: flex-end;
 }
 
 .login-overlay {
-  background: rgba(26, 19, 17, 0.35);
+  background: rgba(62, 22, 12, 0.35);
   width: 100%;
   padding: 50px 5%; /* Ajuste de padding */
   display: flex;
@@ -37,11 +37,11 @@
 .brand-logo {
   font-weight: bold;
   font-size: 1.5rem;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .left-content .subtitle {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   letter-spacing: 2px;
   font-size: 12px;
 }
@@ -80,7 +80,7 @@ flex: 1;
 }
 
 .login-form-box .subtitle {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   letter-spacing: 2px;
   font-size: 12px;
 }
@@ -120,7 +120,7 @@ flex: 1;
 .btn-login {
   width: 100%;
   background-color: var(--color-accent);
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   border: none;
   padding: 15px;
   font-weight: bold;
