@@ -62,6 +62,7 @@ const Perfil = () => {
 
   const enviarCapa = (reservaId) => async (e) => {
     const arquivo = e.target.files?.[0];
+    e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     try {
       const pronto = await prepararImagem(arquivo, 1600);
@@ -73,6 +74,7 @@ const Perfil = () => {
 
   const enviarFoto = async (e) => {
     const arquivo = e.target.files?.[0];
+    e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     setMsgFoto(null);
     try {

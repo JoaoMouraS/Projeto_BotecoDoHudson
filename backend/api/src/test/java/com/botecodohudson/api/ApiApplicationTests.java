@@ -506,6 +506,13 @@ class ApiApplicationTests {
         assertThat(html).doesNotContain("<script>").contains("&lt;script&gt;");
     }
 
+    /** O site lê a foto como blob: para reduzir antes de enviar; sem isso o navegador bloqueia o envio. */
+    @Test
+    void regraDeSegurancaDeixaOSiteLerAFotoEscolhida() throws Exception {
+        String csp = new Navegador().get("/api/eventos").headers().firstValue("content-security-policy").orElse("");
+        assertThat(csp).containsPattern("img-src [^;]*blob:");
+    }
+
     @Test
     void rotasPublicasInvalidasDao404() throws Exception {
         assertThat(new Navegador().get("/api/convites/naoexiste1234").statusCode()).isEqualTo(404);
