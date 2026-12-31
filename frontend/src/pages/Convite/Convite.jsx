@@ -85,7 +85,8 @@ const Convite = () => {
 
   const faltam = Math.max(convite.metaMinima - convite.confirmados, 0);
   const progresso = Math.min((convite.confirmados / convite.metaMinima) * 100, 100);
-  const capa = convite.capaUrl || convite.eventoImagemUrl;
+  // A foto do aniversariante (com moldura) aparece inteira; o cartaz do evento vira só o fundo.
+  const capa = convite.capaUrl ? null : convite.eventoImagemUrl;
   const titulo = convite.aniversario ? (
     <>ANIVERSÁRIO DE<br /><span className="text-orange">{convite.anfitriao.toUpperCase()}</span></>
   ) : (
@@ -98,6 +99,7 @@ const Convite = () => {
       <div className={`convite-container ${convite.aniversario ? 'convite--aniversario' : ''}`}>
         <section className="convite-hero">
           {capa && <div className="convite-hero__capa" style={{ backgroundImage: `url(${capa})` }} aria-hidden="true" />}
+          {convite.capaUrl && <img className="convite-hero__foto" src={convite.capaUrl} alt={`Foto do convite de ${convite.anfitriao}`} />}
           <div className="convite-hero__conteudo">
             <div className="convite-hero__anfitriao">
               {convite.anfitriaoFotoUrl ? (
