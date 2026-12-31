@@ -89,13 +89,12 @@ primeiro mês. Se chegar perto do limite, o plano pago (Launch) cobra só o que 
 
 ## 3. Domínio no Registro.br (ligar o DNS)
 
-Hoje o domínio está nos servidores `b.sec.dns.br` / `c.sec.dns.br`, que são os servidores de
-"domínio sem DNS" do Registro.br: **não aceitam nenhum registro**. Por isso o Brevo não acha nada.
+**Feito em 31/12/2026:** o domínio já usa os servidores do Registro.br (`b.sec.dns.br` /
+`c.sec.dns.br`) no modo avançado, e os registros do Brevo (passo 5) estão publicados.
 
-- [ ] registro.br → **botecodohudson.com.br** → seção **DNS** → **Alterar servidores DNS** →
-      **Utilizar os servidores DNS do Registro.br** → salvar.
-- [ ] Ainda em DNS → **Configurar zona DNS** (modo avançado). É aqui que entram os registros
-      dos passos 4 e 5.
+- [x] registro.br → **botecodohudson.com.br** → seção **DNS** → **Configurar zona DNS**
+      (modo avançado).
+- [ ] Criar ali os registros do Render, quando chegar no passo 4.
 
 **Regra de ouro no Registro.br:** no campo **nome**, coloque só a parte antes do domínio.
 O Registro.br completa o resto sozinho.
@@ -147,28 +146,27 @@ sem privilégios. Site e API ficam no mesmo endereço (necessário para o login 
 ## 5. E-mails no Brevo
 
 Passo a passo completo (conta, remetente, chave SMTP): [guia de e-mail, parte 1](GUIA-EMAIL-SEGURANCA-LGPD.md#parte-1--e-mails-com-o-brevo).
-Resumo do que falta para você:
+**Feito em 31/12/2026:**
 
-- [ ] Brevo → **Senders, Domains & Dedicated IPs → Domains → Add a domain** →
-      `botecodohudson.com.br`. Escolha a opção de configurar **manualmente**.
-- [ ] Copie **cada** registro que o Brevo mostrar para a zona do Registro.br (passo 3),
-      com o mesmo tipo e valor, e o nome **encurtado**. Normalmente são:
-  - TXT com o código do Brevo (`brevo-code:...`) — nome em branco
-  - CNAME `brevo1._domainkey` e CNAME `brevo2._domainkey` (DKIM)
-  - TXT `_dmarc` com `v=DMARC1; p=none; ...`
-  - Se pedir SPF: TXT com nome em branco começando com `v=spf1`. Só pode existir **um** `v=spf1`.
-- [ ] Espere 30 min a 2 h e clique em **Authenticate** no Brevo.
-      Para conferir antes, no terminal: `dig +short TXT _dmarc.botecodohudson.com.br`
-      (se voltar vazio, ainda não propagou ou o nome está errado).
-- [ ] **Senders → Add a sender:** `Boteco do Hudson` / `nao-responda@botecodohudson.com.br`.
-- [ ] **SMTP & API → SMTP → Generate a new SMTP key.** Coloque no Render (e no `.env`):
-  ```
-  MAIL_HOST=smtp-relay.brevo.com
-  MAIL_PORT=587
-  MAIL_USERNAME=<login SMTP, algo como xxxx@smtp-brevo.com>
-  MAIL_PASSWORD=<chave SMTP>
-  MAIL_FROM=Boteco do Hudson <nao-responda@botecodohudson.com.br>
-  ```
+- [x] Domínio `botecodohudson.com.br` autenticado (TXT `brevo-code`, dois CNAME de DKIM e TXT `_dmarc`).
+- [x] Remetente `Boteco do Hudson` / `nao-responda@botecodohudson.com.br`.
+- [x] Chave SMTP `site-boteco` gravada no `backend/api/.env`.
+
+**Falta na publicação:**
+
+- [ ] Copiar as variáveis `MAIL_*` do `.env` para o Render. A porta é **2525**:
+      o plano grátis do Render bloqueia a 587, e o Brevo aceita as duas.
+- [ ] **Autorizar os IPs do Render no Brevo:** Security → Authorized IPs → Authorize IP addresses.
+      O bloqueio de IP está ligado para as chaves SMTP. Sem isso, o envio falha com
+      `525 5.7.1 Unauthorized IP address`. No Render, os IPs ficam no botão **Connect** do serviço,
+      aba **Outbound**.
+
+**Cuidados:**
+- A chave SMTP vence em **31/12/2027**, ou antes, se ficar **90 dias sem enviar nada**. Quando
+  vencer, gere outra em SMTP & API e troque o `MAIL_PASSWORD`.
+- O IP de casa muda de tempos em tempos. Se os testes no computador voltarem a dar erro 525,
+  autorize o IP novo.
+
 - [ ] Deixe o **click tracking desligado** nos e-mails transacionais.
 
 **Caixa de entrada:** `nao-responda@` não precisa existir para enviar. Mas, para *receber*
