@@ -1,3 +1,4 @@
+import logo from "../../assets/logo.webp";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -34,13 +35,7 @@ export default function Header() {
     <header className="header">
       <div className="header__inner container">
         <Link to="/" className="header__brand">
-          <span className="header__brand-icon" aria-hidden="true">
-            🍺
-          </span>
-          <span className="header__brand-text">
-            Boteco
-            <span className="header__brand-text--accent">do Hudson</span>
-          </span>
+          <img className="header__logo" src={logo} alt="Boteco do Hudson, página inicial" width="288" height="288" />
         </Link>
 
         <nav
