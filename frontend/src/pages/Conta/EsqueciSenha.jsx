@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import Header from "../../components/Header/Header";
+import Entrada from "../../components/Entrada/Entrada";
 import api, { mensagemDeErro } from "../../services/api";
 
 export default function EsqueciSenha() {
@@ -23,25 +23,22 @@ export default function EsqueciSenha() {
   };
 
   return (
-    <>
-      <Header />
-      <main className="pagina-simples">
-        <span className="subtitle">ACESSO</span>
-        <h1>Esqueci a <span className="text-orange">senha.</span></h1>
-        <p>Informe seu e-mail. Se houver conta, enviamos um link para criar uma nova senha (vale 30 minutos).</p>
-        {msg && <p className={`aviso ${msg.ok ? "aviso--ok" : "aviso--erro"}`}>{msg.texto}</p>}
-        {!msg?.ok && (
-          <form onSubmit={enviar}>
-            <div>
-              <label htmlFor="esq-email">SEU E-MAIL</label>
-              <input id="esq-email" type="email" autoComplete="email" required maxLength={255}
-                value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <button className="btn-submit" disabled={enviando}>{enviando ? "ENVIANDO..." : "ENVIAR LINK"}</button>
-          </form>
-        )}
-        <p style={{ marginTop: 24 }}><Link to="/login">← Voltar para o login</Link></p>
-      </main>
-    </>
+    <Entrada chamada={["Acontece", "com todos."]} placa={["CALMA, A", "GENTE AJUDA"]}
+      texto="A gente manda um link para o seu e-mail e você cria uma senha nova.">
+      <h1>Esqueci a senha</h1>
+      <p>Informe seu e-mail. Se houver conta, enviamos um link para criar uma nova senha (vale 30 minutos).</p>
+      {msg && <p className={`aviso ${msg.ok ? "aviso--ok" : "aviso--erro"}`} role="status">{msg.texto}</p>}
+      {!msg?.ok && (
+        <form onSubmit={enviar}>
+          <div className="form-group">
+            <label htmlFor="esq-email">E-mail</label>
+            <input id="esq-email" type="email" placeholder="seuemail@exemplo.com" autoComplete="email" required maxLength={255}
+              value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <button className="btn-login" disabled={enviando}>{enviando ? "Enviando..." : "Enviar link"}</button>
+        </form>
+      )}
+      <p className="entrada__troca">Lembrou? <Link to="/login">Voltar para o login</Link></p>
+    </Entrada>
   );
 }

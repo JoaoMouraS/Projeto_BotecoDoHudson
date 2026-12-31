@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import Header from "../../components/Header/Header";
+import CampoSenha from "../../components/CampoSenha/CampoSenha";
+import Entrada from "../../components/Entrada/Entrada";
 import { useAuth } from "../../context/AuthContext";
 import api, { mensagemDeErro } from "../../services/api";
 
@@ -35,30 +36,21 @@ export default function RedefinirSenha() {
   };
 
   return (
-    <>
-      <Header />
-      <main className="pagina-simples">
-        <span className="subtitle">SEGURANÇA</span>
-        <h1>Nova <span className="text-orange">senha.</span></h1>
-        {!token ? (
-          <p className="aviso aviso--erro">Link incompleto. <Link to="/esqueci-senha">Peça um novo</Link>.</p>
-        ) : (
-          <form onSubmit={salvar}>
-            {erro && <p className="aviso aviso--erro">{erro}</p>}
-            <div>
-              <label htmlFor="nova">NOVA SENHA (8 A 72 CARACTERES)</label>
-              <input id="nova" type="password" autoComplete="new-password" required minLength={8} maxLength={72}
-                value={senha} onChange={(e) => setSenha(e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="conf">REPITA A SENHA</label>
-              <input id="conf" type="password" autoComplete="new-password" required minLength={8} maxLength={72}
-                value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
-            </div>
-            <button className="btn-submit" disabled={enviando}>{enviando ? "SALVANDO..." : "SALVAR NOVA SENHA"}</button>
-          </form>
-        )}
-      </main>
-    </>
+    <Entrada chamada={["Senha nova,", "roda de sempre."]} texto="Escolha uma senha que você não usa em outros sites.">
+      <h1>Nova senha</h1>
+      <p>Ao salvar, você sai de todos os outros aparelhos.</p>
+      {!token ? (
+        <p className="aviso aviso--erro">Link incompleto. <Link to="/esqueci-senha">Peça um novo</Link>.</p>
+      ) : (
+        <form onSubmit={salvar}>
+          {erro && <p className="aviso aviso--erro" role="alert">{erro}</p>}
+          <CampoSenha id="nova" rotulo="Nova senha (8 a 72 caracteres)" autoComplete="new-password" required minLength={8} maxLength={72}
+            value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <CampoSenha id="conf" rotulo="Repita a senha" autoComplete="new-password" required minLength={8} maxLength={72}
+            value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
+          <button className="btn-login" disabled={enviando}>{enviando ? "Salvando..." : "Salvar nova senha"}</button>
+        </form>
+      )}
+    </Entrada>
   );
 }
