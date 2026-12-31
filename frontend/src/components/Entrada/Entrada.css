@@ -127,6 +127,10 @@
   color: #7a1408;
 }
 
+.entrada .entrada__cartao .aviso a {
+  color: inherit;
+}
+
 .entrada__cartao .aviso--ok {
   background: #e3f5ea;
   color: #14502f;
