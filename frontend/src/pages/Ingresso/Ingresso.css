@@ -132,3 +132,12 @@
 .ingresso__dica a {
   color: var(--color-accent-2);
 }
+
+.ingresso__sympla {
+  max-width: 280px;
+}
+
+.ingresso__sympla p {
+  line-height: 1.5;
+  margin: 0 0 16px;
+}

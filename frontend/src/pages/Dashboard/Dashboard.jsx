@@ -104,7 +104,7 @@ const Dashboard = () => {
             <span className="stat-title">RESERVAS HOJE</span>
             <h3>{hoje.length}</h3>
             <p>{hoje.filter((r) => r.checkIn).length} já chegaram</p>
-            <span className="stat-trend">{pessoasHoje} pessoas confirmadas · mesa sem check-in é liberada às 20h</span>
+            <span className="stat-trend">{pessoasHoje} pessoas confirmadas · mesa sem check-in é liberada 1h30 após o início</span>
           </div>
           <div className="stat-card">
             <span className="stat-title">AGUARDANDO A RODA</span>

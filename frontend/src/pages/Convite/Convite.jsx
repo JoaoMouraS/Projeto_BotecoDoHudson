@@ -118,14 +118,14 @@ const Convite = () => {
         <div className="convite-grid">
           <div className="convite-box">
             <span className={`convite-status convite-status--${convite.status.toLowerCase()}`}>{STATUS_LABEL[convite.status]}</span>
-            <h2>{convite.confirmados} DE {convite.metaMinima} CONFIRMADOS</h2>
+            <h2>{convite.confirmados} DE {convite.metaMinima} {convite.porIngresso ? 'INGRESSOS' : 'CONFIRMADOS'}</h2>
             <div className="convite-barra"><div className="convite-barra-fill" style={{ width: `${progresso}%` }} /></div>
             <p className="convite-muted">
               {convite.status === 'CONFIRMADA'
                 ? convite.exclusiva ? 'Meta batida: a casa é da turma!' : 'Meta batida: a mesa está garantida!'
                 : !convite.status.startsWith('AGUARDANDO')
                   ? 'Esta reserva não está mais ativa.'
-                  : `Faltam ${faltam} para ${convite.exclusiva ? 'fechar a casa' : 'a mesa ser liberada'}. Cada convite conta!`}
+                  : `Faltam ${faltam} para ${convite.exclusiva ? 'fechar a casa' : 'a mesa ser liberada'}. ${convite.porIngresso ? 'Conta o ingresso retirado no Sympla, off ou pago.' : 'Cada convite conta!'}`}
             </p>
             <ul className="convite-nomes">
               <li className="convite-nomes__anfitriao">{convite.anfitriao}</li>
@@ -139,8 +139,10 @@ const Convite = () => {
                 <span className="subtitle">FALTA SÓ UM CLIQUE</span>
                 <h2>CONFERE TEU E-MAIL 📬</h2>
                 <p className="convite-muted">
-                  Mandamos um link para <strong>{pendente}</strong>. Clique nele para confirmar presença e receber seu
-                  ingresso. O convite só conta depois disso (o link vale 24h). Não achou? Olhe o spam.
+                  Mandamos um link para <strong>{pendente}</strong>. {convite.porIngresso
+                    ? 'Clique nele para confirmar e retirar seu ingresso no Sympla, com esse mesmo e-mail.'
+                    : 'Clique nele para confirmar presença e receber seu ingresso. O convite só conta depois disso.'}{' '}
+                  O link vale 24h. Não achou? Olhe o spam.
                 </p>
               </div>
             ) : convite.aberto ? (
@@ -154,10 +156,14 @@ const Convite = () => {
                     value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} required />
                 </div>
                 {contaVerificada ? (
-                  <p className="convite-muted">O ingresso vai para <strong>{usuario.email}</strong> e fica no seu perfil.</p>
+                  <p className="convite-muted">
+                    {convite.porIngresso
+                      ? <>No Sympla, retire o ingresso com este e-mail: <strong>{usuario.email}</strong>.</>
+                      : <>O ingresso vai para <strong>{usuario.email}</strong> e fica no seu perfil.</>}
+                  </p>
                 ) : (
                   <div className="form-group">
-                    <label htmlFor="conv-email">SEU E-MAIL (O INGRESSO CHEGA AQUI)</label>
+                    <label htmlFor="conv-email">{convite.porIngresso ? 'SEU E-MAIL (O MESMO QUE VAI USAR NO SYMPLA)' : 'SEU E-MAIL (O INGRESSO CHEGA AQUI)'}</label>
                     <input id="conv-email" type="email" autoComplete="email" maxLength={255}
                       value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
                   </div>
@@ -172,7 +178,7 @@ const Convite = () => {
                   <Link to="/privacidade">Política de Privacidade</Link>.
                 </p>
                 <button type="submit" className="btn-submit" disabled={enviando}>
-                  {enviando ? 'ENVIANDO...' : 'RETIRAR MEU CONVITE'}
+                  {enviando ? 'ENVIANDO...' : convite.porIngresso ? 'ENTRAR NA MESA' : 'RETIRAR MEU CONVITE'}
                 </button>
               </form>
             ) : (

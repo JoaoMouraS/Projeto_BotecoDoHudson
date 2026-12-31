@@ -1,5 +1,6 @@
 package com.botecodohudson.api.repository;
 
+import com.botecodohudson.api.model.EventoModel;
 import com.botecodohudson.api.model.ReservaModel;
 import com.botecodohudson.api.model.StatusReserva;
 import jakarta.persistence.LockModeType;
@@ -52,9 +53,40 @@ public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
     boolean existeExclusivaNoDia(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim,
                                  @Param("status") Collection<StatusReserva> status);
 
-    /** Reservas de evento sem check-in cujo horário limite já passou. */
-    List<ReservaModel> findByStatusInAndExclusivaFalseAndEventoIsNotNullAndCheckInEmIsNullAndDataReservaBefore(
-            Collection<StatusReserva> status, LocalDateTime agora);
+    // As três rotinas abaixo travam as linhas: um amigo confirmando no mesmo instante
+    // espera, e a decisão usa a contagem certa.
+
+    /** Mesas de evento garantidas, sem check-in, cujo horário limite já passou. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'CONFIRMADA' and r.exclusiva = false "
+            + "and r.evento is not null and r.checkInEm is null and r.dataReserva < :agora")
+    List<ReservaModel> semCheckIn(@Param("agora") LocalDateTime agora);
+
+    /** Prazo vencido sem a meta (quem já fez check-in fica: a casa recebeu o grupo). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'AGUARDANDO_CONVIDADOS' "
+            + "and r.checkInEm is null and r.prazoMeta < :agora")
+    List<ReservaModel> semMetaNoPrazo(@Param("agora") LocalDateTime agora);
+
+    /** Ainda sem a meta, com o prazo chegando e sem lembrete enviado. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'AGUARDANDO_CONVIDADOS' and r.checkInEm is null "
+            + "and r.avisoMetaEm is null and r.prazoMeta >= :agora and r.prazoMeta < :ate")
+    List<ReservaModel> paraLembrar(@Param("agora") LocalDateTime agora, @Param("ate") LocalDateTime ate);
+
+    /** Eventos do Sympla com reserva ativa cujo prazo ainda não venceu (e vence antes de "ate"). */
+    @Query("select distinct e from ReservaModel r join r.evento e where e.fonte = 'SYMPLA' and e.idExterno is not null "
+            + "and r.status in ('AGUARDANDO_CONVIDADOS', 'CONFIRMADA') and r.prazoMeta >= :agora and r.prazoMeta < :ate")
+    List<EventoModel> eventosSymplaComPrazoAberto(@Param("agora") LocalDateTime agora, @Param("ate") LocalDateTime ate);
+
+    /** Eventos do Sympla com reserva prestes a ser cancelada por falta de meta. */
+    @Query("select distinct e from ReservaModel r join r.evento e where e.fonte = 'SYMPLA' and e.idExterno is not null "
+            + "and r.status = 'AGUARDANDO_CONVIDADOS' and r.checkInEm is null and r.prazoMeta < :agora")
+    List<EventoModel> eventosSymplaVencidos(@Param("agora") LocalDateTime agora);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.evento.id = :eventoId and r.status in ('AGUARDANDO_CONVIDADOS', 'CONFIRMADA') order by r.idReserva")
+    List<ReservaModel> travarAtivasDoEvento(@Param("eventoId") Long eventoId);
 
     boolean existsByCodigoConvite(String codigoConvite);
 }

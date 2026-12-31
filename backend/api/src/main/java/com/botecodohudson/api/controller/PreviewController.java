@@ -47,7 +47,7 @@ public class PreviewController {
                 ? "🎂 Aniversário de " + c.anfitriao() + " no Boteco do Hudson"
                 : c.anfitriao() + " te chamou pro Boteco do Hudson";
         String descricao = (c.eventoNome() != null ? c.eventoNome() + " · " : "") + DIA.format(c.dataReserva())
-                + " · " + c.confirmados() + " de " + c.metaMinima() + " já confirmaram. Retire seu convite!";
+                + " · " + c.confirmados() + " de " + c.metaMinima() + (c.porIngresso() ? " ingressos retirados. Entre na mesa!" : " já confirmaram. Retire seu convite!");
         String imagem = c.capaUrl() != null ? c.capaUrl() : c.anfitriaoFotoUrl() != null ? c.anfitriaoFotoUrl() : c.eventoImagemUrl();
         if (imagem != null && imagem.startsWith("/")) imagem = base + imagem;
 

@@ -15,7 +15,11 @@ public record ReservaRegras(
         int minimoPessoasExclusiva,
         int maximoPessoasExclusiva,
         int diasMinimosExclusiva,
-        /* Mesa segurada até esse horário no dia do evento; sem check-in, é liberada. */
+        /* Casa exclusiva: a meta precisa bater até tantos dias antes da festa, senão a reserva é cancelada. */
+        int diasPrazoExclusiva,
+        /* Dia de evento: a mesa fica guardada até tantos minutos depois do início; sem check-in, é liberada. */
+        int minutosMesaGuardada,
+        /* Casa exclusiva: horário do prazo da meta. */
         String horarioLimiteChegada,
         int mesasPorEvento,
         int diasAntecedenciaMaxima,

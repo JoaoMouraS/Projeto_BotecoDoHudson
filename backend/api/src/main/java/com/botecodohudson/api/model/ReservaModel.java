@@ -39,9 +39,20 @@ public class ReservaModel {
     @Column(nullable = false)
     private Integer metaMinima;
 
-    /** Dia de evento: horário limite de chegada (ex.: 20h). Reserva exclusiva: o dia da festa. */
+    /** Dia de evento: horário limite de chegada (1h30 após o início). Reserva exclusiva: o dia da festa. */
     @Column(nullable = false)
     private LocalDateTime dataReserva;
+
+    /** Até quando a meta precisa bater. Passou sem a meta → CANCELADA. */
+    @Column(nullable = false)
+    private LocalDateTime prazoMeta;
+
+    /** Quando saiu o lembrete da véspera do prazo (null = ainda não saiu). */
+    private Instant avisoMetaEm;
+
+    /** Evento do Sympla: ingressos retirados lá por quem reservou e pelos amigos da lista. */
+    @Column(nullable = false)
+    private Integer ingressosSympla = 0;
 
     /** Evento do boteco para o qual a mesa foi reservada (null = reserva exclusiva ou antiga). */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -85,8 +96,22 @@ public class ReservaModel {
         return evento == null ? null : evento.getNome();
     }
 
-    /** Anfitrião conta como confirmado; convidados só depois de confirmar o e-mail. */
+    /** Evento do Sympla: a meta conta ingressos retirados lá (um estoque só), e não nomes na lista. */
+    public boolean isPorIngresso() {
+        return evento != null && evento.getFonte() == EventoModel.Fonte.SYMPLA && evento.getIdExterno() != null;
+    }
+
+    /** Página de ingressos do evento (null quando a reserva não é por ingresso). */
+    public String linkIngressos() {
+        return isPorIngresso() ? evento.getUrl() : null;
+    }
+
+    /**
+     * Evento do Sympla: ingressos retirados, até o tamanho da mesa. Nos outros casos, o anfitrião
+     * conta como confirmado e os convidados só depois de confirmar o e-mail.
+     */
     public int getConfirmados() {
+        if (isPorIngresso()) return Math.min(ingressosSympla, quantidadePessoas);
         return 1 + (int) convidados.stream().filter(ConvidadoModel::isConfirmado).count();
     }
 
@@ -95,16 +120,24 @@ public class ReservaModel {
     }
 
     public boolean isLotada() {
-        return getConfirmados() >= quantidadePessoas;
+        return getConfirmados() >= quantidadePessoas || 1 + getConvidadosConfirmados().size() >= quantidadePessoas;
     }
 
     public boolean isPassada() {
         return dataReserva.isBefore(com.botecodohudson.api.util.Horario.agora());
     }
 
-    /** Recalcula o status a partir do número de confirmados (não mexe em canceladas/expiradas). */
+    public boolean isPrazoVencido() {
+        return prazoMeta.isBefore(com.botecodohudson.api.util.Horario.agora());
+    }
+
+    /**
+     * Recalcula o status a partir do número de confirmados (não mexe em canceladas/expiradas).
+     * Quem bateu a meta dentro do prazo não perde a reserva se alguém sair depois.
+     */
     public void atualizarStatus() {
         if (!status.ativa()) return;
+        if (status == StatusReserva.CONFIRMADA && isPrazoVencido()) return;
         status = getConfirmados() >= metaMinima ? StatusReserva.CONFIRMADA : StatusReserva.AGUARDANDO_CONVIDADOS;
     }
 }

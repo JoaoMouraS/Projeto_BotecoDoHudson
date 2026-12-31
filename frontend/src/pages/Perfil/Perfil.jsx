@@ -62,6 +62,7 @@ const Perfil = () => {
 
   const enviarCapa = (reservaId) => async (e) => {
     const arquivo = e.target.files?.[0];
+    e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     try {
       const pronto = await prepararImagem(arquivo, 1600);
@@ -73,6 +74,7 @@ const Perfil = () => {
 
   const enviarFoto = async (e) => {
     const arquivo = e.target.files?.[0];
+    e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     setMsgFoto(null);
     try {
@@ -222,7 +224,7 @@ const Perfil = () => {
                     <input id={`capa-${r.id}`} type="file" accept="image/*" hidden onChange={enviarCapa(r.id)} />
                   </div>
                 )}
-                <ConviteCard reserva={r} onRemoverConvidado={removerConvidado(r.id)} />
+                <ConviteCard reserva={r} onRemoverConvidado={removerConvidado(r.id)} onAtualizar={trocarReserva} />
                 {r.convidadosPendentes > 0 && (
                   <p className="perfil-pendentes">+{r.convidadosPendentes} aguardando confirmar pelo e-mail</p>
                 )}

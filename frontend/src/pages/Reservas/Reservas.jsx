@@ -4,7 +4,10 @@ import Header from "../../components/Header/Header";
 import ConviteCard from '../../components/ConviteCard/ConviteCard';
 import { useAuth } from '../../context/AuthContext';
 import api, { mensagemDeErro } from '../../services/api';
+import { prazoPorExtenso } from '../../utils/convite';
 import { formDataComArquivo, prepararImagem } from '../../utils/imagem';
+import { BOTECO, linkWhatsApp } from '../../utils/boteco';
+import { RECADOS_ANIVERSARIO } from '../../utils/recados';
 import './Reservas.css';
 
 const hojeISO = (somarDias = 0) => {
@@ -69,15 +72,20 @@ const Reservas = () => {
     setForm((f) => ({ ...f, nomeCliente: f.nomeCliente || usuario.nome || '', telefone: f.telefone || usuario.telefone || '' }));
   }, [usuario]);
 
-  const minimo = escolha?.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 8;
+  const minimo = escolha?.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 4;
   const maximo = escolha?.tipo === 'exclusiva' ? regras?.maximoPessoasExclusiva ?? 300 : regras?.maximoPessoas ?? 30;
-  const limite = (regras?.horarioLimiteChegada ?? '20:00').replace(':00', 'h');
+  const prazoExclusiva = (regras?.horarioLimiteChegada ?? '20:00').replace(':00', 'h');
+
+  // Dia de evento: a mesa fica guardada até 1h30 depois do início (o servidor calcula o horário de cada um).
+  const minutosMesa = regras?.minutosMesaGuardada ?? 90;
+  const tolerancia = `${Math.floor(minutosMesa / 60)}h${minutosMesa % 60 ? String(minutosMesa % 60).padStart(2, '0') : ''}`;
+  const limite = escolha?.tipo === 'evento' ? dataCurta(escolha.evento.limiteChegada).hora.replace(':', 'h') : '';
 
   const escolher = (nova) => {
     setEscolha(nova);
     setErro('');
     setReservaCriada(null);
-    const min = nova.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 8;
+    const min = nova.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 4;
     setForm((f) => ({ ...f, quantidadePessoas: min, aniversario: nova.tipo === 'exclusiva' ? true : f.aniversario }));
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
@@ -103,6 +111,7 @@ const Reservas = () => {
 
   const escolherCapa = async (e) => {
     const arquivo = e.target.files?.[0];
+    e.target.value = ''; // deixa escolher a mesma foto de novo
     if (!arquivo) return;
     try {
       const pronto = await prepararImagem(arquivo, 1600);
@@ -152,6 +161,13 @@ const Reservas = () => {
     }
   };
 
+  const minimoMesa = regras?.minimoPessoas ?? 4;
+  const diasPrazo = regras?.diasPrazoExclusiva ?? 3;
+  const whatsCasa = linkWhatsApp(BOTECO.whatsappReservas, 'Oi! Vim pelo site do Boteco do Hudson e queria falar sobre uma reserva.');
+
+  // Evento do Sympla: a mesa é garantida pelos ingressos retirados lá.
+  const porIngresso = escolha?.tipo === 'evento' && escolha.evento.fonte === 'SYMPLA';
+
   const naoVerificado = isAutenticado && usuario && !usuario.emailVerificado;
 
   return (
@@ -165,13 +181,20 @@ const Reservas = () => {
             Escolha um evento da casa ou uma data. Você recebe um link para chamar a roda e, quando a turma confirma,
             a mesa é sua.
           </p>
+          <blockquote className="reservas-aspas">
+            <p>
+              Mesa para duas ou três pessoas, ou só quer trocar uma ideia com a gente antes? Chama no WhatsApp.
+            </p>
+            <a href={whatsCasa} target="_blank" rel="noopener noreferrer" className="btn-submit">CHAMAR NO WHATSAPP</a>
+            <span className="reservas-aspas__numero">{BOTECO.whatsappReservas}</span>
+          </blockquote>
         </div>
 
         {/* ---------------- 1. Eventos ---------------- */}
         <section className="reservas-eventos">
           <div className="secao-topo">
             <h2>PRÓXIMOS EVENTOS</h2>
-            <span className="secao-dica">Mesas para {regras?.minimoPessoas ?? 8} a {regras?.maximoPessoas ?? 30} pessoas · chegada até {limite}</span>
+            <span className="secao-dica">Mesas para {regras?.minimoPessoas ?? 4} a {regras?.maximoPessoas ?? 30} pessoas · guardadas até {tolerancia} depois do início</span>
           </div>
 
           {eventos === null && <p className="reservas-muted">Carregando eventos...</p>}
@@ -267,8 +290,15 @@ const Reservas = () => {
                   <span className="subtitle">PEDIDO ENVIADO</span>
                   <h2>AGORA CHAMA A RODA.</h2>
                   <p>
-                    Mandamos o link para o seu e-mail também. Quando <strong>{reservaCriada.metaMinima} pessoas</strong>{' '}
-                    (contando você) confirmarem, a {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é liberada'}.
+                    Mandamos o link para o seu e-mail também.{' '}
+                    {reservaCriada.porIngresso ? (
+                      <>Com <strong>{reservaCriada.metaMinima} ingressos do Sympla</strong> (contando o seu), a mesa é sua.</>
+                    ) : (
+                      <>Quando <strong>{reservaCriada.metaMinima} pessoas</strong> (contando você) confirmarem, a{' '}
+                        {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é sua'}.</>
+                    )}{' '}
+                    Sem a meta até{' '}
+                    <strong>{prazoPorExtenso(reservaCriada.prazoMeta)}</strong>, a reserva é cancelada.
                   </p>
                   {erro && <p className="aviso aviso--erro">{erro}</p>}
                   <p>Acompanhe tudo em <Link to="/perfil">Meu perfil</Link>.</p>
@@ -284,7 +314,7 @@ const Reservas = () => {
                   </h2>
                   <p className="reservas-muted">
                     {escolha.tipo === 'evento'
-                      ? `${dataCurta(escolha.evento.dataInicio).semana}, ${new Date(escolha.evento.dataInicio).toLocaleDateString('pt-BR')} · mesa guardada até ${limite}`
+                      ? `${dataCurta(escolha.evento.dataInicio).semana}, ${new Date(escolha.evento.dataInicio).toLocaleDateString('pt-BR')} · mesa guardada até as ${limite}`
                       : `Mínimo de ${minimo} pessoas confirmadas · reserve com ${regras?.diasMinimosExclusiva ?? 7}+ dias de antecedência`}
                   </p>
 
@@ -330,8 +360,17 @@ const Reservas = () => {
                       <input id="capa" type="file" accept="image/*" onChange={escolherCapa} hidden />
                       <div className="form-group">
                         <label htmlFor="mensagem">RECADO PARA OS AMIGOS (OPCIONAL)</label>
-                        <textarea id="mensagem" rows={3} maxLength={280} placeholder="Ex.: Vem comemorar comigo! 🎉"
+                        <div className="recados" role="group" aria-label="Recados prontos">
+                          {RECADOS_ANIVERSARIO.map((r) => (
+                            <button key={r.nome} type="button" aria-pressed={form.mensagem === r.texto}
+                              onClick={() => setForm((f) => ({ ...f, mensagem: r.texto }))}>
+                              {r.nome}
+                            </button>
+                          ))}
+                        </div>
+                        <textarea id="mensagem" rows={7} maxLength={280} placeholder="Escolha um recado pronto acima ou escreva o seu."
                           value={form.mensagem} onChange={atualizar('mensagem')} />
+                        <span className="recados-dica">Vai no convite e na mensagem do WhatsApp. Pode mudar o que quiser.</span>
                       </div>
                     </div>
                   )}
@@ -345,20 +384,32 @@ const Reservas = () => {
 
             <div className="reservas-info-box">
               {reservaCriada ? (
-                <ConviteCard reserva={reservaCriada} />
+                <ConviteCard reserva={reservaCriada} onAtualizar={setReservaCriada} />
               ) : (
                 <>
                   <span className="subtitle">CONFIRMAÇÃO DA TURMA</span>
                   <h2>COMO FUNCIONA</h2>
                   <ol className="reservas-passos">
                     <li><strong>Reserve</strong> e receba seu link de convite (no site e no e-mail).</li>
-                    <li><strong>Mande no grupo.</strong> Cada amigo confirma pelo e-mail e ganha o ingresso.</li>
+                    {porIngresso ? (
+                      <li>
+                        <strong>Retirem os ingressos no Sympla.</strong> Você pega vários com o e-mail da sua conta, ou cada amigo
+                        entra pelo link e retira o dele. Off e pago contam igual.
+                      </li>
+                    ) : (
+                      <li><strong>Mande no grupo.</strong> Cada amigo confirma pelo e-mail e ganha o ingresso.</li>
+                    )}
                     <li>
-                      <strong>Meta batida, {escolha.tipo === 'evento' ? 'mesa liberada' : 'casa sua'}:</strong> {minimo} pessoas
-                      confirmadas, contando você.
+                      <strong>Meta batida, {escolha.tipo === 'evento' ? 'mesa liberada' : 'casa sua'}:</strong> {minimo}{' '}
+                      {porIngresso ? 'ingressos retirados, contando o seu.' : 'pessoas confirmadas, contando você.'}
+                    </li>
+                    <li>
+                      <strong>Fique de olho no prazo:</strong> sem a meta até{' '}
+                      {escolha.tipo === 'evento' ? `as ${limite} do dia do evento` : `as ${prazoExclusiva}, ${diasPrazo} dias antes da festa`}, a reserva é
+                      cancelada. A gente lembra você por e-mail na véspera.
                     </li>
                     {escolha.tipo === 'evento' && (
-                      <li><strong>Chegue até {limite}.</strong> Depois disso, mesas sem check-in são liberadas.</li>
+                      <li><strong>Chegue até as {limite}.</strong> Depois disso, mesas sem check-in são liberadas.</li>
                     )}
                   </ol>
                 </>
@@ -373,12 +424,17 @@ const Reservas = () => {
           <details>
             <summary>Como reservo mesa em dia de evento?</summary>
             <p>Escolha o evento em “Próximos eventos”, preencha o formulário e compartilhe o link de convite. A mesa é para
-              {` ${regras?.minimoPessoas ?? 8} a ${regras?.maximoPessoas ?? 30}`} pessoas e é liberada quando {regras?.minimoPessoas ?? 8} confirmarem (contando você).
-              A reserva da mesa é separada do ingresso do evento no Sympla, quando houver.</p>
+              {` ${regras?.minimoPessoas ?? 4} a ${regras?.maximoPessoas ?? 30}`} pessoas. Se o evento tem ingresso no Sympla, ela é liberada quando a turma retirar {regras?.minimoPessoas ?? 4} ingressos lá;
+              se não tem, quando {regras?.minimoPessoas ?? 4} pessoas confirmarem pelo link. Você conta nos dois casos.</p>
+          </details>
+          <details>
+            <summary>O off esgotou. Ainda consigo reservar?</summary>
+            <p>Sim. O ingresso pago do Sympla conta igual ao off. Use no Sympla o mesmo e-mail da sua conta aqui no site, e seus
+              amigos, o mesmo e-mail com que entraram pelo link: é assim que a gente sabe quais ingressos são da sua mesa.</p>
           </details>
           <details>
             <summary>Até que horas minha mesa fica guardada?</summary>
-            <p>Em dias de evento, a mesa fica guardada até as {limite}. Se ninguém do grupo fizer check-in na entrada até lá,
+            <p>Em dias de evento, a mesa fica guardada até {tolerancia} depois do início. Se ninguém do grupo fizer check-in na entrada até lá,
               ela é liberada para outros clientes automaticamente.</p>
           </details>
           <details>
@@ -390,13 +446,19 @@ const Reservas = () => {
           </details>
           <details>
             <summary>E se não chegar ao mínimo de pessoas?</summary>
-            <p>A reserva fica “aguardando a roda” e o link continua aberto até o dia. Sem a meta, a mesa (ou a casa) não fica
-              garantida. Você acompanha quantos já confirmaram no seu perfil.</p>
+            <p>A reserva é cancelada automaticamente. Em dia de evento, o prazo é até {tolerancia} depois do início. Para a casa
+              exclusiva, até as {prazoExclusiva}, {diasPrazo} dias antes da festa. Na véspera do prazo mandamos um lembrete por e-mail, e você acompanha
+              quantos já confirmaram no seu perfil.</p>
+          </details>
+          <details>
+            <summary>Somos menos de {minimoMesa} pessoas. Dá para reservar?</summary>
+            <p>Dá, pelo WhatsApp: <a href={whatsCasa} target="_blank" rel="noopener noreferrer">{BOTECO.whatsappReservas}</a>. Pelo site, a reserva é
+              para grupos a partir de {minimoMesa} pessoas.</p>
           </details>
           <details>
             <summary>Meus amigos precisam criar conta?</summary>
-            <p>Não. Eles abrem o link, colocam nome e e-mail e confirmam pelo e-mail que receberem. O ingresso chega na hora
-              por e-mail e, se tiverem conta com esse e-mail, aparece também no perfil deles.</p>
+            <p>Não. Eles abrem o link, colocam nome e e-mail e confirmam pelo e-mail que receberem. Em evento do
+              Sympla, retiram o ingresso lá com esse mesmo e-mail. Nos outros, o ingresso chega na hora por e-mail.</p>
           </details>
           <details>
             <summary>Como funciona o link de aniversário?</summary>

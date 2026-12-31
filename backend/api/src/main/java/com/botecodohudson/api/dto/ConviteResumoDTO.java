@@ -26,7 +26,9 @@ public record ConviteResumoDTO(
         int vagas,
         StatusReserva status,
         List<String> convidados,
-        boolean aberto
+        boolean aberto,
+        boolean porIngresso,
+        String linkIngressos
 ) {
     public static ConviteResumoDTO de(ReservaModel r) {
         boolean aberto = r.getStatus().ativa() && !r.isPassada() && !r.isLotada();
@@ -46,7 +48,9 @@ public record ConviteResumoDTO(
                 r.getQuantidadePessoas(),
                 r.getStatus(),
                 r.getConvidadosConfirmados().stream().map(c -> Telefones.primeiroNome(c.getNome())).toList(),
-                aberto
+                aberto,
+                r.isPorIngresso(),
+                r.linkIngressos()
         );
     }
 }

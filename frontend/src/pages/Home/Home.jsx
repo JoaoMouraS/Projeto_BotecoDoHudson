@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../../components/Header/Header";
+import Fachada from "../../components/Fachada/Fachada";
 import api from "../../services/api";
 import { BOTECO, LINK_INSTAGRAM, LINK_MAPA, linkTelefone } from "../../utils/boteco";
 import "./Home.css";
@@ -19,6 +20,7 @@ export default function Home() {
       <main>
         {/* HERO */}
         <section className="hero">
+          <Fachada className="hero__fachada" />
           <div className="hero__overlay" />
           <div className="container hero__content">
             <div className="hero__tags">
@@ -32,7 +34,7 @@ export default function Home() {
             </h1>
 
             <p className="hero__subtitle">
-              Churrasco na brasa, pagode alto e mesa que nunca fica vazia.
+              Samba e pagode ao vivo, cerveja gelada e uma roda que sempre tem lugar pra mais um.
             </p>
 
             <div className="hero__actions">
@@ -53,8 +55,8 @@ export default function Home() {
           <div className="about__grid">
             <p className="about__text">
               O Boteco do Hudson está no Barreiro, em Belo Horizonte, desde {BOTECO.desde}.
-              Tem samba e pagode ao vivo, cerveja gelada, petisco na mesa e uma
-              roda que sempre acha lugar pra mais um.
+              Domingo e segunda são dias de roda: petisco na mesa, copo cheio e
+              gente que chega cliente e vira amigo.
             </p>
             <div className="about__stats">
               <div className="about__stat">

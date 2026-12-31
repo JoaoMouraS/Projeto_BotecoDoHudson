@@ -37,7 +37,7 @@ import java.util.UUID;
 public class UsuarioController {
 
     /** Atualize quando mudar o texto da Política de Privacidade (frontend/src/pages/Privacidade). */
-    public static final String VERSAO_PRIVACIDADE = "2026-12-31";
+    public static final String VERSAO_PRIVACIDADE = "2026-12-31.3";
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -194,6 +194,7 @@ public class UsuarioController {
         if (usuario.isAdmin()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", "A conta de administrador não pode ser excluída por aqui."));
         }
+        reservaService.avisarCasaContaExcluida(usuario);
         usuarioRepository.delete(usuario);
         sessaoCookie.apagar(request, response);
         return ResponseEntity.noContent().build();

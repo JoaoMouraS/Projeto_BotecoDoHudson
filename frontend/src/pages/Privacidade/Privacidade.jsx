@@ -7,7 +7,7 @@ import "./Privacidade.css";
  * ATENÇÃO: peça a revisão de um advogado.
  * Ao mudar o texto, atualize também VERSAO_PRIVACIDADE no backend (UsuarioController).
  */
-const VERSAO = "31 de dezembro de 2026";
+const VERSAO = "31 de dezembro de 2026 (3ª versão do dia)";
 
 export default function Privacidade() {
   return (
@@ -36,6 +36,7 @@ export default function Privacidade() {
               <tr><td>Foto de perfil e foto de capa (opcionais)</td><td>Aparecer no link de convite que você compartilha</td><td>Consentimento (I) — você envia e pode remover</td></tr>
               <tr><td>Reservas: nome do responsável, WhatsApp, data, nº de pessoas, recado</td><td>Organizar sua mesa ou evento</td><td>Execução de contrato (V)</td></tr>
               <tr><td>Convidados: nome, e-mail e WhatsApp (opcional)</td><td>Confirmar presença e enviar o ingresso</td><td>Procedimentos a pedido do titular (V)</td></tr>
+              <tr><td>Quantidade de ingressos do Sympla ligados ao seu e-mail</td><td>Saber se a mesa atingiu o mínimo para ser liberada</td><td>Execução de contrato (V)</td></tr>
               <tr><td>Endereço IP (só em memória, por poucos minutos)</td><td>Bloquear tentativas repetidas de senha e spam</td><td>Legítimo interesse — segurança (IX)</td></tr>
             </tbody>
           </table>
@@ -53,11 +54,15 @@ export default function Privacidade() {
 
         <section>
           <h2>4. Com quem compartilhamos</h2>
+          <p>
+            Quando você reserva, cancela ou a turma confirma, o <strong>responsável pela casa</strong> recebe um e-mail com o nome e o
+            WhatsApp de quem reservou, a data, o número de pessoas e quantas confirmaram. Os dados dos convidados não vão nesse aviso.
+          </p>
           <ul>
             <li><strong>Neon</strong> — banco de dados onde as informações ficam guardadas, com criptografia (servidor na Virgínia, Estados Unidos).</li>
-            <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha).</li>
+            <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha, avisos e lembretes da reserva).</li>
             <li><strong>Render</strong> — servidor onde o site roda, na Virgínia, Estados Unidos.</li>
-            <li><strong>Sympla</strong> — apenas lemos a agenda pública de eventos; não enviamos seus dados ao Sympla.</li>
+            <li><strong>Sympla</strong> — lemos a agenda e a lista de ingressos dos nossos eventos para contar quantos estão no seu e-mail e no dos amigos que entraram na sua reserva. Guardamos só a quantidade, e não enviamos seus dados ao Sympla.</li>
           </ul>
           <p>
             Alguns desses serviços podem processar dados fora do Brasil. Nesses casos, a transferência segue o art. 33 da

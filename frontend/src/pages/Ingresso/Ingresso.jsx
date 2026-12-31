@@ -38,7 +38,7 @@ export default function Ingresso() {
     <>
       <Header />
       <main className="ingresso-pagina">
-        {location.state?.novo && <p className="aviso aviso--ok">Presença confirmada! Também mandamos o ingresso para seu e-mail.</p>}
+        {location.state?.novo && <p className="aviso aviso--ok">{ingresso.porIngresso ? "Você entrou na mesa! Falta só o ingresso do Sympla." : "Presença confirmada! Também mandamos o ingresso para seu e-mail."}</p>}
         <article className={`ingresso ${ingresso.valido ? "" : "ingresso--invalido"}`}>
           <div className="ingresso__topo" style={ingresso.eventoImagemUrl ? { backgroundImage: `url(${ingresso.eventoImagemUrl})` } : undefined}>
             <span className="ingresso__marca">BOTECO DO HUDSON</span>
@@ -57,13 +57,23 @@ export default function Ingresso() {
               </div>
               {!ingresso.valido && <p className="aviso aviso--erro">Esta reserva não está mais ativa.</p>}
             </div>
+            {/* Evento do Sympla: o ingresso de entrada é o de lá. Aqui não pode existir um segundo QR code. */}
+            {ingresso.porIngresso ? ingresso.valido && (
+              <div className="ingresso__sympla">
+                <p>Para entrar, retire seu ingresso no Sympla com <strong>o mesmo e-mail</strong> que você usou aqui. Já retirou? Tudo certo.</p>
+                {ingresso.linkIngressos && (
+                  <a className="btn-submit" href={ingresso.linkIngressos} target="_blank" rel="noopener noreferrer">RETIRAR NO SYMPLA ↗</a>
+                )}
+              </div>
+            ) : (
             <div className="ingresso__qr">
               <QRCodeSVG value={`${window.location.origin}/ingresso/${ingresso.codigo}`} size={148} marginSize={2} />
               <code>{ingresso.codigo.slice(0, 4)}·{ingresso.codigo.slice(4, 8)}·{ingresso.codigo.slice(8, 12)}</code>
             </div>
+            )}
           </div>
         </article>
-        <p className="ingresso__dica">Mostre este QR code na entrada. Ele também fica salvo em <Link to="/perfil">Meu perfil</Link> se você tiver conta com este e-mail.</p>
+        <p className="ingresso__dica">{ingresso.porIngresso ? "Na entrada, mostre o ingresso do Sympla." : "Mostre este QR code na entrada."} Esta página também fica salva em <Link to="/perfil">Meu perfil</Link> se você tiver conta com este e-mail.</p>
       </main>
     </>
   );

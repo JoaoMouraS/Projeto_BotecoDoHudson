@@ -19,7 +19,9 @@ public record IngressoDTO(
         boolean exclusiva,
         boolean aniversario,
         StatusReserva statusReserva,
-        boolean valido
+        boolean valido,
+        boolean porIngresso,
+        String linkIngressos
 ) {
     public static IngressoDTO de(ConvidadoModel c) {
         ReservaModel r = c.getReserva();
@@ -36,6 +38,8 @@ public record IngressoDTO(
                 Boolean.TRUE.equals(r.getExclusiva()),
                 Boolean.TRUE.equals(r.getAniversario()),
                 r.getStatus(),
-                valido);
+                valido,
+                r.isPorIngresso(),
+                r.linkIngressos());
     }
 }
