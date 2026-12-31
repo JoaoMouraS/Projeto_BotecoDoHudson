@@ -1,7 +1,10 @@
 package com.botecodohudson.api.email;
 
 import com.botecodohudson.api.config.AppProperties;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -46,11 +49,11 @@ public class CorreioSmtp implements Correio {
         }
         try {
             MimeMessage msg = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(msg, false, StandardCharsets.UTF_8.name());
+            MimeMessageHelper helper = new MimeMessageHelper(msg, StandardCharsets.UTF_8.name());
             helper.setFrom(app.emailFrom());
             helper.setTo(email.para());
             helper.setSubject(email.assunto());
-            helper.setText(email.html(), true);
+            msg.setContent(textoEHtml(email));
             // Brevo agrupa relatórios/logs por esta etiqueta (Transactional > Logs/Statistics).
             if (email.tag() != null) msg.addHeader("X-Mailin-Tag", email.tag());
             sender.send(msg);
@@ -58,5 +61,14 @@ public class CorreioSmtp implements Correio {
             // Não loga o destinatário nem o conteúdo (dados pessoais / links).
             log.error("Falha ao enviar e-mail \"{}\": {}", email.assunto(), e.getClass().getSimpleName());
         }
+    }
+
+    /** As duas versões na mesma mensagem: quem lê escolhe (HTML por último = preferida). */
+    static MimeMultipart textoEHtml(Email email) throws MessagingException {
+        MimeBodyPart texto = new MimeBodyPart();
+        texto.setText(email.texto(), "UTF-8");
+        MimeBodyPart html = new MimeBodyPart();
+        html.setText(email.html(), "UTF-8", "html");
+        return new MimeMultipart("alternative", texto, html);
     }
 }

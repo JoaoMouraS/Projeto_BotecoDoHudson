@@ -300,7 +300,7 @@ class ApiApplicationTests {
         assertThat(reserva.get("dataReserva").asString()).endsWith("T22:30:00"); // começa 21h: guardada por 1h30
         assertThat(reserva.get("evento").get("nome").asString()).isEqualTo("Pagode do Hudson");
         assertThat(ana.post("/api/reservas", reservaEvento(evento, 9)).statusCode()).isEqualTo(400); // 1 por evento
-        assertThat(esperarEmail(emailAna, "agora chama a roda").linkPrincipal()).isEqualTo("https://boteco.teste/c/" + codigo);
+        assertThat(esperarEmail(emailAna, "Sua reserva para").linkPrincipal()).isEqualTo("https://boteco.teste/c/" + codigo);
 
         // Link público: primeiro nome + foto do anfitrião, sem telefone/sobrenome.
         Navegador amigo = new Navegador();
@@ -404,7 +404,7 @@ class ApiApplicationTests {
         assertThat(reserva.get("prazoMeta").asString()).isEqualTo(reserva.get("dataReserva").asString());
 
         // Na criação: cliente fica sabendo do prazo; dono sabe quem, quando e quantos.
-        assertThat(esperarEmail(email, "agora chama a roda").html()).contains("cancelada automaticamente");
+        assertThat(esperarEmail(email, "Sua reserva para").html()).contains("cancelada automaticamente");
         Email aviso = esperarEmail(DONO, "Nova reserva: " + nome);
         assertThat(aviso.html()).contains("21988887777").contains("10 lugares").contains("1 de 4").contains("Pagode do Hudson");
         assertThat(aviso.linkPrincipal()).isEqualTo("https://wa.me/5521988887777");

@@ -120,7 +120,7 @@ public class IngressosSymplaService {
         if (r.getStatus() == StatusReserva.CONFIRMADA) {
             UsuarioModel dono = r.getUsuario();
             emailService.mesaLiberada(dono.getEmail(), dono.getNome(), r.nomeEvento(), Datas.descrever(r),
-                    r.imagemDivulgacao(), Boolean.TRUE.equals(r.getExclusiva()));
+                    Boolean.TRUE.equals(r.getExclusiva()));
             emailService.casaReservaConfirmada(ResumoReserva.de(r));
         } else if (antes == StatusReserva.CONFIRMADA && r.getStatus() == StatusReserva.AGUARDANDO_CONVIDADOS) {
             emailService.casaVoltouAEsperar(ResumoReserva.de(r));
