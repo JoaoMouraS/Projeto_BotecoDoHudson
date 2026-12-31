@@ -94,7 +94,7 @@ primeiro mês. Se chegar perto do limite, o plano pago (Launch) cobra só o que 
 
 - [x] registro.br → **botecodohudson.com.br** → seção **DNS** → **Configurar zona DNS**
       (modo avançado).
-- [ ] Criar ali os registros do Render, quando chegar no passo 4.
+- [x] Registros do site: `A` (nome em branco) → `216.24.57.1` e `CNAME` `www` → `boteco-do-hudson.onrender.com`.
 
 **Regra de ouro no Registro.br:** no campo **nome**, coloque só a parte antes do domínio.
 O Registro.br completa o resto sozinho.
@@ -113,8 +113,14 @@ O Registro.br completa o resto sozinho.
 O `Dockerfile` na raiz já monta tudo: compila o React, embute no Spring e roda com usuário
 sem privilégios. Site e API ficam no mesmo endereço (necessário para o login por cookie).
 
-- [ ] **Conta:** render.com → entrar com o GitHub → ativar 2FA.
-- [ ] **New → Web Service** → escolher o repositório `Projeto_BotecoDoHudson`, branch `main`.
+**Feito em 31/12/2026:** serviço `boteco-do-hudson` no ar em https://boteco-do-hudson.onrender.com,
+no plano grátis, com as variáveis e os domínios cadastrados. Todo push na `main` publica sozinho.
+A mesma conta tem a API do Kjerne, e os dois dividem as 750 horas grátis do mês.
+
+Para refazer do zero, um dia:
+
+- [x] **Conta:** render.com → entrar com o GitHub. Falta confirmar se o 2FA está ligado.
+- [x] **New → Web Service** → escolher o repositório `Projeto_BotecoDoHudson`, branch `main`.
   - Language/Runtime: **Docker** (detecta o `Dockerfile` sozinho)
   - Region: **Virginia (US East)** — mesma região do Neon
   - Instance type: **Free** (decidido em 31/12/2026)
@@ -124,7 +130,7 @@ sem privilégios. Site e API ficam no mesmo endereço (necessário para o login 
     *Para sair do grátis:* Settings → Instance Type → **Starter** (cerca de US$ 7/mês; confira o
     valor). A mudança é manual: o Render não troca de plano sozinho.
   - Health Check Path: `/`
-- [ ] **Variáveis de ambiente** (Environment → Add from .env, ou uma por uma).
+- [x] **Variáveis de ambiente** (Environment → Add from .env, ou uma por uma).
       As mesmas do seu `backend/api/.env`, com estas diferenças:
   ```
   APP_URL=https://botecodohudson.com.br
@@ -133,9 +139,9 @@ sem privilégios. Site e API ficam no mesmo endereço (necessário para o login 
   ```
   *Por quê um JWT novo:* se o do computador vazar, não dá acesso ao site de verdade.
   **Nunca** suba o arquivo `.env` em lugar nenhum: copie os valores para o painel.
-- [ ] **Deploy:** clique em Create. O primeiro build leva uns 5–10 min. No log, espere
+- [x] **Deploy:** clique em Create. O primeiro build leva uns 5–10 min. No log, espere
       `Started ApiApplication`. Teste no endereço provisório `https://<nome>.onrender.com`.
-- [ ] **Domínio:** Settings → **Custom Domains** → adicione `botecodohudson.com.br` e
+- [x] **Domínio:** Settings → **Custom Domains** → adicione `botecodohudson.com.br` e
       `www.botecodohudson.com.br`. O Render mostra os registros a criar:
   - `botecodohudson.com.br` → registro **A** com o IP que o Render mostrar (nome em branco)
   - `www` → registro **CNAME** para `<nome>.onrender.com`
@@ -154,14 +160,14 @@ Passo a passo completo (conta, remetente, chave SMTP): [guia de e-mail, parte 1]
 - [x] Remetente `Boteco do Hudson` / `nao-responda@botecodohudson.com.br`.
 - [x] Chave SMTP `site-boteco` gravada no `backend/api/.env`.
 
-**Falta na publicação:**
+**Feito na publicação (31/12/2026):**
 
-- [ ] Copiar as variáveis `MAIL_*` do `.env` para o Render. A porta é **2525**:
+- [x] Copiar as variáveis `MAIL_*` do `.env` para o Render. A porta é **2525**:
       o plano grátis do Render bloqueia a 587, e o Brevo aceita as duas.
-- [ ] **Autorizar os IPs do Render no Brevo:** Security → Authorized IPs → Authorize IP addresses.
+- [x] **Autorizar os IPs do Render no Brevo** (`74.220.49.0/24` e `74.220.57.0/24`): Security → Authorized IPs → Authorize IP addresses.
       O bloqueio de IP está ligado para as chaves SMTP. Sem isso, o envio falha com
       `525 5.7.1 Unauthorized IP address`. No Render, os IPs ficam no botão **Connect** do serviço,
-      aba **Outbound**.
+      em **Outbound IP Addresses**.
 
 **Cuidados:**
 - A chave SMTP vence em **31/12/2027**, ou antes, se ficar **90 dias sem enviar nada**. Quando
