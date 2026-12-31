@@ -610,13 +610,19 @@
   line-height: 1.5;
 }
 
-.reservas-aspas a,
 .reservas-faq a {
   color: var(--color-accent-2);
   font-weight: 700;
 }
 
-.reservas-aspas a span {
+.reservas-aspas .btn-submit {
+  display: inline-block;
+  margin: 8px 16px 4px 0;
+  text-align: center;
+}
+
+.reservas-aspas__numero {
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 

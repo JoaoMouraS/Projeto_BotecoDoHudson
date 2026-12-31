@@ -289,15 +289,15 @@ class ApiApplicationTests {
         Navegador ana = contaVerificada("Ana Souza", emailAna);
         ana.upload("/api/usuarios/me/foto", "ana.png", "image/png", png(300, 300));
 
-        assertThat(ana.post("/api/reservas", reservaEvento(evento, 4)).statusCode()).isEqualTo(400); // < 8
+        assertThat(ana.post("/api/reservas", reservaEvento(evento, 3)).statusCode()).isEqualTo(400); // < 4
         var criada = ana.post("/api/reservas", reservaEvento(evento, 9));
         assertThat(criada.statusCode()).isEqualTo(201);
         JsonNode reserva = json(criada);
         String codigo = reserva.get("codigoConvite").asString();
         long id = reserva.get("id").asLong();
         assertThat(reserva.get("status").asString()).isEqualTo("AGUARDANDO_CONVIDADOS");
-        assertThat(reserva.get("metaMinima").asInt()).isEqualTo(8);
-        assertThat(reserva.get("dataReserva").asString()).endsWith("T20:00:00"); // chegada até 20h
+        assertThat(reserva.get("metaMinima").asInt()).isEqualTo(4);
+        assertThat(reserva.get("dataReserva").asString()).endsWith("T22:30:00"); // começa 21h: guardada por 1h30
         assertThat(reserva.get("evento").get("nome").asString()).isEqualTo("Pagode do Hudson");
         assertThat(ana.post("/api/reservas", reservaEvento(evento, 9)).statusCode()).isEqualTo(400); // 1 por evento
         assertThat(esperarEmail(emailAna, "agora chama a roda").linkPrincipal()).isEqualTo("https://boteco.teste/c/" + codigo);
@@ -342,18 +342,18 @@ class ApiApplicationTests {
         assertThat(meus.size()).isEqualTo(1);
         assertThat(meus.get(0).get("eventoNome").asString()).isEqualTo("Pagode do Hudson");
 
-        // Mais 5 confirmações → 8 = meta → CONFIRMADA e a Ana recebe "Mesa liberada".
-        for (int i = 1; i <= 5; i++) {
+        // Mais 1 confirmação → 4 = meta → CONFIRMADA e a Ana recebe "Mesa liberada".
+        for (int i = 1; i <= 1; i++) {
             String e = "amigo" + i + "@amigos.local";
             amigo.post("/api/convites/" + codigo, conviteJson("Amigo" + i, e));
             amigo.post("/api/convites/confirmar", "{\"token\":\"" + token(esperarEmail(e, "te chamou")) + "\"}");
         }
         JsonNode minha = json(ana.get("/api/reservas/minhas")).get(0);
-        assertThat(minha.get("confirmados").asInt()).isEqualTo(8);
+        assertThat(minha.get("confirmados").asInt()).isEqualTo(4);
         assertThat(minha.get("status").asString()).isEqualTo("CONFIRMADA");
         assertThat(minha.toString()).doesNotContain("amigos.local");
         esperarEmail(emailAna, "Mesa liberada");
-        assertThat(esperarEmail(DONO, "Reserva confirmada: Ana Souza").html()).contains("8 de 8");
+        assertThat(esperarEmail(DONO, "Reserva confirmada: Ana Souza").html()).contains("4 de 4");
 
         // Intruso não mexe na reserva; usuário comum não faz check-in.
         Navegador intruso = contaVerificada("Intruso", unico("intruso"));
@@ -373,7 +373,7 @@ class ApiApplicationTests {
     }
 
     @Test
-    void semCheckInAte20hAMesaELiberada() throws Exception {
+    void semCheckInAteOLimiteAMesaELiberada() throws Exception {
         long evento = criarEvento(LocalDate.now(SP).plusDays(3));
         Navegador a = contaVerificada("Duda", unico("duda"));
         Navegador b = contaVerificada("Edu", unico("edu"));
@@ -406,7 +406,7 @@ class ApiApplicationTests {
         // Na criação: cliente fica sabendo do prazo; dono sabe quem, quando e quantos.
         assertThat(esperarEmail(email, "agora chama a roda").html()).contains("cancelada automaticamente");
         Email aviso = esperarEmail(DONO, "Nova reserva: " + nome);
-        assertThat(aviso.html()).contains("21988887777").contains("10 lugares").contains("1 de 8").contains("Pagode do Hudson");
+        assertThat(aviso.html()).contains("21988887777").contains("10 lugares").contains("1 de 4").contains("Pagode do Hudson");
         assertThat(aviso.linkPrincipal()).isEqualTo("https://wa.me/5521988887777");
 
         // Longe do prazo não há lembrete.
@@ -416,7 +416,7 @@ class ApiApplicationTests {
         // Prazo amanhã: um lembrete só, mesmo rodando de novo.
         prazo(id, LocalDate.now(SP).plusDays(1).atTime(20, 0));
         reservaService.lembrarMetas();
-        esperarEmail(email, "Faltam 7 pessoas");
+        esperarEmail(email, "Faltam 3 pessoas");
         esperarEmail(DONO, "ainda sem a meta: " + nome);
         assertThat(avisou(id)).isTrue();
         assertThat(reservaService.lembrarMetas()).isZero();
@@ -427,7 +427,7 @@ class ApiApplicationTests {
         assertThat(new Navegador().post("/api/convites/" + codigo, conviteJson("Tarde", "tarde@amigos.local")).statusCode()).isEqualTo(409);
         reservaService.encerrarVencidas();
         assertThat(json(nina.get("/api/reservas/minhas")).get(0).get("status").asString()).isEqualTo("CANCELADA");
-        assertThat(esperarEmail(email, "a meta não bateu").html()).contains("1 de 8");
+        assertThat(esperarEmail(email, "a meta não bateu").html()).contains("1 de 4");
         assertThat(esperarEmail(DONO, "Reserva cancelada: " + nome).html()).contains("não bateu a meta");
     }
 

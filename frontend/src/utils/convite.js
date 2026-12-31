@@ -19,7 +19,7 @@ export function diaPorExtenso(iso) {
   return new Date(iso).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 
-/** Texto da data de uma reserva/convite (evento: chegada até 20h; exclusiva: o dia). */
+/** Texto da data de uma reserva/convite (evento: chegada até 1h30 após o início; exclusiva: o dia). */
 export function quandoReserva(r) {
   const dia = diaPorExtenso(r.dataReserva);
   if (r.exclusiva) return `${dia} · casa exclusiva`;

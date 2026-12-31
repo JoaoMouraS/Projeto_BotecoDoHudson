@@ -7,7 +7,7 @@ export const BOTECO = {
   cidadeUf: "Belo Horizonte, MG",
   cep: "30514-020",
   telefones: ["(31) 98743-0786", "(31) 98488-3628"],
-  // Número que atende reservas pequenas pelo WhatsApp (menos gente que o mínimo do site).
+  // WhatsApp do Hudson: reservas pequenas (menos gente que o mínimo do site) e conversa direta.
   whatsappReservas: "(31) 98743-0786",
   emailPrivacidade: "botecodohudsonbth@gmail.com",
   instagram: "botecodohudson",

@@ -39,7 +39,7 @@ public class ReservaModel {
     @Column(nullable = false)
     private Integer metaMinima;
 
-    /** Dia de evento: horário limite de chegada (ex.: 20h). Reserva exclusiva: o dia da festa. */
+    /** Dia de evento: horário limite de chegada (1h30 após o início). Reserva exclusiva: o dia da festa. */
     @Column(nullable = false)
     private LocalDateTime dataReserva;
 

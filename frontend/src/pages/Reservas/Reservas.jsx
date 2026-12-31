@@ -72,15 +72,20 @@ const Reservas = () => {
     setForm((f) => ({ ...f, nomeCliente: f.nomeCliente || usuario.nome || '', telefone: f.telefone || usuario.telefone || '' }));
   }, [usuario]);
 
-  const minimo = escolha?.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 8;
+  const minimo = escolha?.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 4;
   const maximo = escolha?.tipo === 'exclusiva' ? regras?.maximoPessoasExclusiva ?? 300 : regras?.maximoPessoas ?? 30;
-  const limite = (regras?.horarioLimiteChegada ?? '20:00').replace(':00', 'h');
+  const prazoExclusiva = (regras?.horarioLimiteChegada ?? '20:00').replace(':00', 'h');
+
+  // Dia de evento: a mesa fica guardada até 1h30 depois do início (o servidor calcula o horário de cada um).
+  const minutosMesa = regras?.minutosMesaGuardada ?? 90;
+  const tolerancia = `${Math.floor(minutosMesa / 60)}h${minutosMesa % 60 ? String(minutosMesa % 60).padStart(2, '0') : ''}`;
+  const limite = escolha?.tipo === 'evento' ? dataCurta(escolha.evento.limiteChegada).hora.replace(':', 'h') : '';
 
   const escolher = (nova) => {
     setEscolha(nova);
     setErro('');
     setReservaCriada(null);
-    const min = nova.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 8;
+    const min = nova.tipo === 'exclusiva' ? regras?.minimoPessoasExclusiva ?? 60 : regras?.minimoPessoas ?? 4;
     setForm((f) => ({ ...f, quantidadePessoas: min, aniversario: nova.tipo === 'exclusiva' ? true : f.aniversario }));
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
@@ -156,10 +161,9 @@ const Reservas = () => {
     }
   };
 
-  const minimoMesa = regras?.minimoPessoas ?? 8;
+  const minimoMesa = regras?.minimoPessoas ?? 4;
   const diasPrazo = regras?.diasPrazoExclusiva ?? 3;
-  const whatsPoucaGente = linkWhatsApp(BOTECO.whatsappReservas,
-    `Oi! Quero reservar uma mesa no Boteco do Hudson para menos de ${minimoMesa} pessoas.`);
+  const whatsCasa = linkWhatsApp(BOTECO.whatsappReservas, 'Oi! Vim pelo site do Boteco do Hudson e queria falar sobre uma reserva.');
 
   // Evento do Sympla: a mesa é garantida pelos ingressos retirados lá.
   const porIngresso = escolha?.tipo === 'evento' && escolha.evento.fonte === 'SYMPLA';
@@ -179,9 +183,10 @@ const Reservas = () => {
           </p>
           <blockquote className="reservas-aspas">
             <p>
-              Vai com menos de {minimoMesa} pessoas? Chama a gente no WhatsApp e marca sua mesa por lá.
+              Mesa para duas ou três pessoas, ou só quer trocar uma ideia com a gente antes? Chama no WhatsApp.
             </p>
-            <a href={whatsPoucaGente} target="_blank" rel="noopener noreferrer">Reservar pelo WhatsApp: <span>{BOTECO.whatsappReservas}</span></a>
+            <a href={whatsCasa} target="_blank" rel="noopener noreferrer" className="btn-submit">CHAMAR NO WHATSAPP</a>
+            <span className="reservas-aspas__numero">{BOTECO.whatsappReservas}</span>
           </blockquote>
         </div>
 
@@ -189,7 +194,7 @@ const Reservas = () => {
         <section className="reservas-eventos">
           <div className="secao-topo">
             <h2>PRÓXIMOS EVENTOS</h2>
-            <span className="secao-dica">Mesas para {regras?.minimoPessoas ?? 8} a {regras?.maximoPessoas ?? 30} pessoas · chegada até {limite}</span>
+            <span className="secao-dica">Mesas para {regras?.minimoPessoas ?? 4} a {regras?.maximoPessoas ?? 30} pessoas · guardadas até {tolerancia} depois do início</span>
           </div>
 
           {eventos === null && <p className="reservas-muted">Carregando eventos...</p>}
@@ -309,7 +314,7 @@ const Reservas = () => {
                   </h2>
                   <p className="reservas-muted">
                     {escolha.tipo === 'evento'
-                      ? `${dataCurta(escolha.evento.dataInicio).semana}, ${new Date(escolha.evento.dataInicio).toLocaleDateString('pt-BR')} · mesa guardada até ${limite}`
+                      ? `${dataCurta(escolha.evento.dataInicio).semana}, ${new Date(escolha.evento.dataInicio).toLocaleDateString('pt-BR')} · mesa guardada até as ${limite}`
                       : `Mínimo de ${minimo} pessoas confirmadas · reserve com ${regras?.diasMinimosExclusiva ?? 7}+ dias de antecedência`}
                   </p>
 
@@ -400,11 +405,11 @@ const Reservas = () => {
                     </li>
                     <li>
                       <strong>Fique de olho no prazo:</strong> sem a meta até{' '}
-                      {escolha.tipo === 'evento' ? `as ${limite} do dia do evento` : `as ${limite}, ${diasPrazo} dias antes da festa`}, a reserva é
+                      {escolha.tipo === 'evento' ? `as ${limite} do dia do evento` : `as ${prazoExclusiva}, ${diasPrazo} dias antes da festa`}, a reserva é
                       cancelada. A gente lembra você por e-mail na véspera.
                     </li>
                     {escolha.tipo === 'evento' && (
-                      <li><strong>Chegue até {limite}.</strong> Depois disso, mesas sem check-in são liberadas.</li>
+                      <li><strong>Chegue até as {limite}.</strong> Depois disso, mesas sem check-in são liberadas.</li>
                     )}
                   </ol>
                 </>
@@ -419,8 +424,8 @@ const Reservas = () => {
           <details>
             <summary>Como reservo mesa em dia de evento?</summary>
             <p>Escolha o evento em “Próximos eventos”, preencha o formulário e compartilhe o link de convite. A mesa é para
-              {` ${regras?.minimoPessoas ?? 8} a ${regras?.maximoPessoas ?? 30}`} pessoas. Se o evento tem ingresso no Sympla, ela é liberada quando a turma retirar {regras?.minimoPessoas ?? 8} ingressos lá;
-              se não tem, quando {regras?.minimoPessoas ?? 8} pessoas confirmarem pelo link. Você conta nos dois casos.</p>
+              {` ${regras?.minimoPessoas ?? 4} a ${regras?.maximoPessoas ?? 30}`} pessoas. Se o evento tem ingresso no Sympla, ela é liberada quando a turma retirar {regras?.minimoPessoas ?? 4} ingressos lá;
+              se não tem, quando {regras?.minimoPessoas ?? 4} pessoas confirmarem pelo link. Você conta nos dois casos.</p>
           </details>
           <details>
             <summary>O off esgotou. Ainda consigo reservar?</summary>
@@ -429,7 +434,7 @@ const Reservas = () => {
           </details>
           <details>
             <summary>Até que horas minha mesa fica guardada?</summary>
-            <p>Em dias de evento, a mesa fica guardada até as {limite}. Se ninguém do grupo fizer check-in na entrada até lá,
+            <p>Em dias de evento, a mesa fica guardada até {tolerancia} depois do início. Se ninguém do grupo fizer check-in na entrada até lá,
               ela é liberada para outros clientes automaticamente.</p>
           </details>
           <details>
@@ -441,13 +446,13 @@ const Reservas = () => {
           </details>
           <details>
             <summary>E se não chegar ao mínimo de pessoas?</summary>
-            <p>A reserva é cancelada automaticamente. Em dia de evento, o prazo é até as {limite} do próprio dia. Para a casa
-              exclusiva, até as {limite}, {diasPrazo} dias antes da festa. Na véspera do prazo mandamos um lembrete por e-mail, e você acompanha
+            <p>A reserva é cancelada automaticamente. Em dia de evento, o prazo é até {tolerancia} depois do início. Para a casa
+              exclusiva, até as {prazoExclusiva}, {diasPrazo} dias antes da festa. Na véspera do prazo mandamos um lembrete por e-mail, e você acompanha
               quantos já confirmaram no seu perfil.</p>
           </details>
           <details>
             <summary>Somos menos de {minimoMesa} pessoas. Dá para reservar?</summary>
-            <p>Dá, pelo WhatsApp: <a href={whatsPoucaGente} target="_blank" rel="noopener noreferrer">{BOTECO.whatsappReservas}</a>. Pelo site, a reserva é
+            <p>Dá, pelo WhatsApp: <a href={whatsCasa} target="_blank" rel="noopener noreferrer">{BOTECO.whatsappReservas}</a>. Pelo site, a reserva é
               para grupos a partir de {minimoMesa} pessoas.</p>
           </details>
           <details>

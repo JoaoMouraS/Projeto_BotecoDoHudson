@@ -218,7 +218,7 @@ public class ReservaService {
         return ReservaResponseDTO.de(reserva);
     }
 
-    /** Admin marca que o grupo chegou (a mesa não é mais liberada às 20h). */
+    /** Admin marca que o grupo chegou (a mesa não é mais liberada no horário limite). */
     @Transactional
     public ReservaResponseDTO checkIn(Long id, UsuarioModel admin) {
         ReservaModel reserva = buscarComPermissao(id, admin);
@@ -228,13 +228,13 @@ public class ReservaService {
     }
 
     /**
-     * Depois do horário limite (20h):
+     * Depois do horário limite (1h30 após o início do evento):
      *  - reserva sem a meta de confirmados até o prazo → CANCELADA;
      *  - mesa de evento garantida, mas sem check-in → EXPIRADA (liberada para outros).
-     * Roda a cada 5 minutos, só das
-     * 20h à 0h55: fora desse horário não há o que fazer, e o banco (Neon) pode dormir.
+     * Roda de 15 em 15 minutos, logo depois dos horários cheios em que as mesas vencem
+     * (18h30, 20h30). De madrugada não há o que fazer, e o banco (Neon) pode dormir.
      */
-    @Scheduled(cron = "0 */5 0,20-23 * * *", zone = "America/Sao_Paulo")
+    @Scheduled(cron = "0 1/15 0,9-23 * * *", zone = "America/Sao_Paulo")
     public int encerrarVencidas() {
         LocalDateTime agora = Horario.agora();
         Set<Long> semResposta = ingressos.atualizarVencidas(agora);

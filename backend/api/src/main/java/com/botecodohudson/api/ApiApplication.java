@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 @ConfigurationPropertiesScan
 @EnableAsync      // e-mails saem em segundo plano
-@EnableScheduling // Sympla a cada 30 min; libera mesas sem check-in após as 20h
+@EnableScheduling // Sympla a cada 30 min; libera mesas sem check-in após o horário limite
 public class ApiApplication {
 
 	public static void main(String[] args) {

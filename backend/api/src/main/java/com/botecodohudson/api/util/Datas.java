@@ -19,7 +19,7 @@ public final class Datas {
         return DIA.format(data) + ", às " + HORA.format(data);
     }
 
-    /** "sexta-feira, 27 de novembro · chegada até 20h00" / "... · casa exclusiva para o grupo" */
+    /** "sexta-feira, 27 de novembro · chegada até 18h30" / "... · casa exclusiva para o grupo" */
     public static String descrever(ReservaModel r) {
         String dia = DIA.format(r.getDataReserva());
         if (Boolean.TRUE.equals(r.getExclusiva())) return dia + " · casa exclusiva para o grupo";

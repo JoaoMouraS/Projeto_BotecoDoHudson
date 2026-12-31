@@ -2,6 +2,7 @@ package com.botecodohudson.api.evento;
 
 import com.botecodohudson.api.config.ReservaRegras;
 import com.botecodohudson.api.model.EventoModel;
+import com.botecodohudson.api.model.ReservaModel;
 import com.botecodohudson.api.repository.EventoRepository;
 import com.botecodohudson.api.repository.ReservaRepository;
 import com.botecodohudson.api.util.Horario;
@@ -56,12 +57,12 @@ public class EventoService {
     public EventoDTO dto(EventoModel e) {
         long ocupadas = reservas.countByEventoIdAndStatusIn(e.getId(), ReservaRepository.ATIVOS);
         int livres = (int) Math.max(0, regras.mesasPorEvento() - ocupadas);
-        return EventoDTO.de(e, livres, livres > 0 && limiteDeChegada(e).isAfter(Horario.agora()));
+        return EventoDTO.de(e, limiteDeChegada(e), livres, livres > 0 && limiteDeChegada(e).isAfter(Horario.agora()));
     }
 
-    /** No dia do evento a mesa fica segurada até o horário limite (ex.: 20h). */
+    /** A mesa fica guardada até 1h30 depois do início do evento (app.reservas.minutos-mesa-guardada). */
     public LocalDateTime limiteDeChegada(EventoModel e) {
-        return e.getDataInicio().toLocalDate().atTime(LocalTime.parse(regras.horarioLimiteChegada()));
+        return e.getDataInicio().plusMinutes(regras.minutosMesaGuardada());
     }
 
     @Transactional
@@ -110,11 +111,22 @@ public class EventoService {
                 // Cancelado no Sympla → some do site. (Cancelado manualmente aqui continua escondido.)
                 if (s.cancelado() || !s.publicado()) e.setCancelado(true);
                 e.setAtualizadoEm(Instant.now());
-                eventos.save(e);
+                acompanharHorario(eventos.save(e));
             }
         } catch (Exception ex) {
             // Falha no Sympla não derruba o site: continua com os eventos já salvos.
             log.warn("Não foi possível sincronizar eventos do Sympla: {}", ex.getClass().getSimpleName());
+        }
+    }
+
+    /** Mudou o horário do evento no Sympla: a mesa e o prazo das reservas ativas mudam junto. */
+    private void acompanharHorario(EventoModel e) {
+        LocalDateTime limite = limiteDeChegada(e);
+        if (!limite.isAfter(Horario.agora())) return;
+        for (ReservaModel r : reservas.travarAtivasDoEvento(e.getId())) {
+            if (limite.equals(r.getDataReserva())) continue;
+            r.setDataReserva(limite);
+            r.setPrazoMeta(limite);
         }
     }
 

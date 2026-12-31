@@ -75,7 +75,7 @@ O histórico foi reescrito em 24/12/2026 (sem `.env`, sem senhas antigas). Falta
 **Sobre o plano grátis:** são 100 horas de computação por mês e o banco "dorme" depois de
 5 min sem uso (acorda sozinho em ~1 s na próxima visita). O site já foi ajustado para deixar
 o banco dormir: fecha conexões paradas, sincroniza o Sympla de hora em hora só das 8h às 23h e
-só verifica mesas sem check-in das 20h à 0h55. Olhe **Usage** no painel uma vez por semana no
+só verifica mesas e ingressos de 15 em 15 minutos, das 9h à 0h45. Olhe **Usage** no painel uma vez por semana no
 primeiro mês. Se chegar perto do limite, o plano pago (Launch) cobra só o que usar.
 
 ### 2.1 Apagar o projeto antigo do Supabase
