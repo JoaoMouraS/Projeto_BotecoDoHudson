@@ -4,10 +4,10 @@ import "./Privacidade.css";
 
 /*
  * Política de Privacidade (LGPD — Lei 13.709/2018).
- * ATENÇÃO: troque os campos [PREENCHER] e peça revisão de um advogado antes de publicar.
+ * ATENÇÃO: peça a revisão de um advogado.
  * Ao mudar o texto, atualize também VERSAO_PRIVACIDADE no backend (UsuarioController).
  */
-const VERSAO = "26 de novembro de 2026";
+const VERSAO = "31 de dezembro de 2026";
 
 export default function Privacidade() {
   return (
@@ -22,7 +22,7 @@ export default function Privacidade() {
           <h2>1. Quem cuida dos seus dados</h2>
           <p>
             O controlador dos dados é o <strong>Boteco do Hudson</strong> ({BOTECO.razaoSocial}, CNPJ {BOTECO.cnpj}).
-            Encarregado (DPO) e canal para assuntos de privacidade: <strong>[PREENCHER e-mail de privacidade]</strong>.
+            Encarregado (DPO) e canal para assuntos de privacidade: <a href={`mailto:${BOTECO.emailPrivacidade}`}>{BOTECO.emailPrivacidade}</a>.
           </p>
         </section>
 

@@ -180,14 +180,10 @@ na mesma zona. Enquanto isso, use um e-mail que você já lê.
 
 ## 6. LGPD: o que só você pode preencher
 
-Em `frontend/src/pages/Privacidade/Privacidade.jsx`, troque os `[PREENCHER]`:
+**Preenchido em 31/12/2026:** razão social, CNPJ, e-mail de privacidade, banco e hospedagem.
+O e-mail de privacidade (`frontend/src/utils/boteco.js`) precisa ser uma caixa que alguém lê.
 
-- [ ] data da última atualização (topo da página);
-- [ ] razão social e CNPJ do Boteco do Hudson;
-- [ ] e-mail de privacidade (do encarregado/DPO) — precisa ser um e-mail que alguém lê;
-- [ ] região do servidor: `Estados Unidos (AWS, Virgínia)`;
-- [ ] hospedagem do site: `Render`.
-- [ ] Depois de mudar o texto, atualize `VERSAO_PRIVACIDADE` no `UsuarioController.java`
+- [ ] Se mudar o texto de `Privacidade.jsx`, atualize a data no topo da página e `VERSAO_PRIVACIDADE` no `UsuarioController.java`
       (ex.: a data do dia), faça commit e push: o Render publica sozinho.
 - [ ] Peça para um advogado revisar a política antes de divulgar o site.
 

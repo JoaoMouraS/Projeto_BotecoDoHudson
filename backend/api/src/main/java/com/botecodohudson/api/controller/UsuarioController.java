@@ -37,7 +37,7 @@ import java.util.UUID;
 public class UsuarioController {
 
     /** Atualize quando mudar o texto da Política de Privacidade (frontend/src/pages/Privacidade). */
-    public static final String VERSAO_PRIVACIDADE = "2026-11-26";
+    public static final String VERSAO_PRIVACIDADE = "2026-12-31";
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
