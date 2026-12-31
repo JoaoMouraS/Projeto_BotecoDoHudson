@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Header from "../../components/Header/Header";
+import { BOTECO } from "../../utils/boteco";
 import "./Galeria.css";
 
 const FILTERS = ["Todos", "Pagode do Hudson", "18 Jun 2024"];
@@ -139,7 +140,7 @@ export default function Galeria() {
       <footer className="footer">
         <div className="container footer__inner">
           <span className="footer__brand">Boteco do Hudson</span>
-          <span className="footer__meta">Centro do Rio · Desde 2012</span>
+          <span className="footer__meta">{BOTECO.cidade} · Desde {BOTECO.desde}</span>
         </div>
       </footer>
     </>

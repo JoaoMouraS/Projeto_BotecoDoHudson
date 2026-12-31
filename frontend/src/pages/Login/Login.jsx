@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api, { mensagemDeErro } from '../../services/api';
+import { BOTECO } from "../../utils/boteco";
 import Header from '../../components/Header/Header';
 import { useAuth } from '../../context/AuthContext';
 import './Login.css';
@@ -54,7 +55,7 @@ const Login = () => {
               <p>Acompanhe suas reservas, garanta seus ingressos para os eventos e não fique de fora da nossa roda.</p>
             </div>
             <div className="left-footer">
-              BELO HORIZONTE • DESDE 1975
+              {BOTECO.cidade.toUpperCase()} • DESDE {BOTECO.desde}
             </div>
           </div>
         </div>

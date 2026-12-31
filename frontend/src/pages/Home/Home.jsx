@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../../components/Header/Header";
 import api from "../../services/api";
+import { BOTECO, LINK_INSTAGRAM, LINK_MAPA, linkTelefone } from "../../utils/boteco";
 import "./Home.css";
 
 export default function Home() {
@@ -21,8 +22,8 @@ export default function Home() {
           <div className="hero__overlay" />
           <div className="container hero__content">
             <div className="hero__tags">
-              <span className="hero__tag">Desde 2012</span>
-              <span className="hero__tag">Centro do Rio</span>
+              <span className="hero__tag">Desde {BOTECO.desde}</span>
+              <span className="hero__tag">{BOTECO.cidade}</span>
             </div>
 
             <h1 className="hero__title">
@@ -48,26 +49,25 @@ export default function Home() {
         {/* A CASA */}
         <section className="about container">
           <span className="eyebrow">A Casa</span>
-          <h2 className="about__title">Uma história contada na brasa.</h2>
+          <h2 className="about__title">Aqui só entra boa energia.</h2>
           <div className="about__grid">
             <p className="about__text">
-              Hudson abriu a primeira porta com uma churrasqueira emprestada e
-              uma caixa de som que só tocava samba. Treze anos depois, a
-              receita não mudou muito: carne boa, cerveja gelada e uma roda
-              que sempre acha lugar pra mais um.
+              O Boteco do Hudson está no Barreiro, em Belo Horizonte, desde {BOTECO.desde}.
+              Tem samba e pagode ao vivo, cerveja gelada, petisco na mesa e uma
+              roda que sempre acha lugar pra mais um.
             </p>
             <div className="about__stats">
               <div className="about__stat">
-                <span className="about__stat-number">13</span>
-                <span className="about__stat-label">anos de casa</span>
+                <span className="about__stat-number">{BOTECO.desde}</span>
+                <span className="about__stat-label">ano de abertura</span>
               </div>
               <div className="about__stat">
-                <span className="about__stat-number">400+</span>
-                <span className="about__stat-label">rodas de samba</span>
+                <span className="about__stat-number">2</span>
+                <span className="about__stat-label">noites por semana</span>
               </div>
               <div className="about__stat">
-                <span className="about__stat-number">4.9</span>
-                <span className="about__stat-label">nota da galera</span>
+                <span className="about__stat-number">4,7</span>
+                <span className="about__stat-label">nota no Google</span>
               </div>
             </div>
           </div>
@@ -109,13 +109,45 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* ONDE E QUANDO */}
+        <section className="visita container" id="onde-estamos">
+          <span className="eyebrow">Onde e quando</span>
+          <h2 className="about__title">Cola na roda.</h2>
+          <div className="visita__grid">
+            <div className="visita__item">
+              <h3 className="visita__rotulo">Horários</h3>
+              {BOTECO.noites.map((n) => (
+                <p key={n.dia}>
+                  <strong>{n.dia}, {n.horario}</strong><br />{n.nome}
+                </p>
+              ))}
+            </div>
+            <div className="visita__item">
+              <h3 className="visita__rotulo">Endereço</h3>
+              <p>
+                <strong>{BOTECO.endereco}</strong><br />
+                {BOTECO.bairro}<br />
+                {BOTECO.cidadeUf} · {BOTECO.cep}
+              </p>
+              <a href={LINK_MAPA} target="_blank" rel="noreferrer" className="visita__link">Ver no mapa →</a>
+            </div>
+            <div className="visita__item">
+              <h3 className="visita__rotulo">Contato</h3>
+              {BOTECO.telefones.map((t) => (
+                <a key={t} href={linkTelefone(t)} className="visita__link">{t}</a>
+              ))}
+              <a href={LINK_INSTAGRAM} target="_blank" rel="noreferrer" className="visita__link">@{BOTECO.instagram}</a>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="footer">
         <div className="container footer__inner">
           <span className="footer__brand">Boteco do Hudson</span>
           <span className="footer__meta">
-            Centro do Rio · Desde 2012 · <Link to="/privacidade">Privacidade</Link>
+            {BOTECO.cidade} · Desde {BOTECO.desde} · <Link to="/privacidade">Privacidade</Link>
           </span>
         </div>
       </footer>

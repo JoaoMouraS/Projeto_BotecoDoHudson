@@ -6,7 +6,6 @@ import "./Header.css";
 const NAV_LINKS = [
   { label: "Início", href: "/" },
   { label: "Eventos", href: "/eventos" },
-  { label: "Fotos", href: "/fotos" },
   { label: "Reservar Mesa", href: "/reservar" },
 ];
 

@@ -5,9 +5,12 @@
 }
 
 .eventos-hero {
-  background-image: linear-gradient(to right, rgba(26,19,17,0.9) 0%, rgba(26,19,17,0.4) 100%), url('/assets/evento-bg.jpg');
-  background-size: cover;
-  background-position: center;
+  /* Para usar uma foto real: coloque-a em frontend/public/evento-bg.jpg e troque
+     este background por `url("/evento-bg.jpg") center/cover no-repeat`. */
+  background:
+    radial-gradient(700px 500px at 85% 15%, rgba(255, 90, 31, 0.35), transparent 60%),
+    radial-gradient(600px 400px at 10% 90%, rgba(255, 182, 39, 0.18), transparent 60%),
+    linear-gradient(155deg, #2a1a10 0%, var(--color-bg) 70%);
   padding: 120px 5%;
 }
 

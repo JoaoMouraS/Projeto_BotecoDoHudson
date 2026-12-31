@@ -121,7 +121,7 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Postgres real embutido para os testes de integração (sem Docker, sem Supabase) -->
+		<!-- Postgres real embutido para os testes de integração (sem Docker, sem banco externo) -->
 		<dependency>
 			<groupId>io.zonky.test</groupId>
 			<artifactId>embedded-postgres</artifactId>

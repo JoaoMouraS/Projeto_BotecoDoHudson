@@ -7,6 +7,8 @@ import com.botecodohudson.api.repository.ReservaRepository;
 import com.botecodohudson.api.util.Horario;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -82,8 +84,12 @@ public class EventoService {
         e.setAtualizadoEm(Instant.now());
     }
 
-    /** Puxa os eventos do Sympla a cada 30 min (só se SYMPLA_TOKEN estiver configurado). */
-    @Scheduled(initialDelayString = "PT15S", fixedDelayString = "PT30M")
+    /**
+     * Puxa os eventos do Sympla ao subir o site e de hora em hora, das 8h às 23h
+     * (só se SYMPLA_TOKEN estiver configurado). De madrugada o banco pode dormir.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(cron = "0 0 8-23 * * *", zone = "America/Sao_Paulo")
     @Transactional
     public void sincronizarSympla() {
         if (!sympla.configurado()) return;

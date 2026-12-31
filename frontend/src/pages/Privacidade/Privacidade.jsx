@@ -1,3 +1,4 @@
+import { BOTECO } from "../../utils/boteco";
 import Header from "../../components/Header/Header";
 import "./Privacidade.css";
 
@@ -20,7 +21,7 @@ export default function Privacidade() {
         <section>
           <h2>1. Quem cuida dos seus dados</h2>
           <p>
-            O controlador dos dados é o <strong>Boteco do Hudson</strong> ([PREENCHER razão social], CNPJ [PREENCHER]).
+            O controlador dos dados é o <strong>Boteco do Hudson</strong> ({BOTECO.razaoSocial}, CNPJ {BOTECO.cnpj}).
             Encarregado (DPO) e canal para assuntos de privacidade: <strong>[PREENCHER e-mail de privacidade]</strong>.
           </p>
         </section>
@@ -53,7 +54,7 @@ export default function Privacidade() {
         <section>
           <h2>4. Com quem compartilhamos</h2>
           <ul>
-            <li><strong>Supabase</strong> — banco de dados onde as informações ficam guardadas, com criptografia ([PREENCHER região do servidor]).</li>
+            <li><strong>Neon</strong> — banco de dados onde as informações ficam guardadas, com criptografia (servidor na Virgínia, Estados Unidos).</li>
             <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha).</li>
             <li><strong>[PREENCHER hospedagem do site]</strong> — servidor onde o site roda.</li>
             <li><strong>Sympla</strong> — apenas lemos a agenda pública de eventos; não enviamos seus dados ao Sympla.</li>

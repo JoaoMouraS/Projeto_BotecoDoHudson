@@ -118,8 +118,10 @@
 }
 
 /* ---------- ABOUT ---------- */
-.about {
-  padding: var(--space-7) var(--space-3);
+/* ".x.container": o padding do .container (global.css) carrega depois e zerava o destas seções. */
+.about.container {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-7);
 }
 
 .about__title {
@@ -175,6 +177,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
+}
+
+.teaser.container,
+.visita.container {
   padding-bottom: var(--space-7);
 }
 
@@ -242,6 +248,46 @@
   color: var(--color-accent);
 }
 
+/* ---------- ONDE E QUANDO ---------- */
+.visita__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.visita__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-left: 2px solid var(--color-accent);
+  padding-left: var(--space-2);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.visita__item strong {
+  color: var(--color-text);
+}
+
+.visita__rotulo {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-2);
+}
+
+.visita__link {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.visita__link:hover {
+  color: var(--color-accent);
+}
+
 /* ---------- FOOTER ---------- */
 .footer {
   border-top: 1px solid var(--color-border);
@@ -261,6 +307,7 @@
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 860px) {
   .about__grid,
+  .visita__grid,
   .teaser {
     grid-template-columns: 1fr;
   }
@@ -309,7 +356,7 @@
     justify-content: center;
   }
 
-  .about {
+  .about.container {
     padding-top: var(--space-6);
     padding-bottom: var(--space-6);
   }
