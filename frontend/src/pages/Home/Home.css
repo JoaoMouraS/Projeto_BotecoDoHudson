@@ -20,9 +20,8 @@
 
 .hero__content {
   width: 100%;
-  max-width: 620px;
-  margin-left: auto;
-  padding: var(--space-6) clamp(20px, 4vw, 56px) var(--space-6) clamp(16px, 4vw, 24px);
+  /* Começa na mesma linha do logo do menu, em qualquer largura. */
+  padding: var(--space-6) 20px var(--space-6) max(clamp(16px, 4vw, 24px), calc((100vw - var(--container-width)) / 2 + 24px));
 }
 
 .hero__selo {
@@ -168,7 +167,7 @@
   font-family: var(--font-display);
   font-size: clamp(38px, 5.4vw, 68px);
   font-weight: 400;
-  line-height: 1.02;
+  line-height: 1.14;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -491,8 +490,6 @@
   }
 
   .hero__content {
-    max-width: none;
-    margin: 0;
     padding-block: var(--space-5);
   }
 
