@@ -14,7 +14,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Lê os eventos publicados do organizador na API pública do Sympla
@@ -34,7 +36,7 @@ public class SymplaClient {
     }
 
     private final AppProperties app;
-    private final RestClient http = RestClient.create();
+    private final RestClient http = RestClient.builder().requestFactory(comLimiteDeTempo()).build();
 
     public SymplaClient(AppProperties app) {
         this.app = app;
@@ -66,6 +68,43 @@ public class SymplaClient {
         }
         log.info("Sympla: {} eventos lidos.", eventos.size());
         return eventos;
+    }
+
+    /**
+     * Quantos ingressos aprovados (off ou pagos) cada e-mail tem no evento. No Sympla, um pedido
+     * com 5 ingressos costuma vir com o e-mail de quem pediu nos 5: por isso a quantidade.
+     */
+    public Map<String, Integer> ingressosPorEmail(String eventoId) {
+        Map<String, Integer> porEmail = new HashMap<>();
+        for (int pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
+            String uri = UriComponentsBuilder.fromUriString(app.symplaUrl())
+                    .pathSegment(eventoId, "participants")
+                    .queryParam("page", pagina).queryParam("page_size", 200)
+                    .encode().build().toUriString();
+            String corpo = http.get().uri(java.net.URI.create(uri)).header("s_token", app.symplaToken())
+                    .retrieve().body(String.class);
+            if (!somarIngressos(corpo, porEmail)) break;
+        }
+        return porEmail;
+    }
+
+    /** Soma uma página de participantes e diz se há próxima (separado para poder testar). */
+    static boolean somarIngressos(String json, Map<String, Integer> porEmail) {
+        JsonNode raiz = JSON.readTree(json);
+        for (JsonNode p : raiz.path("data")) {
+            String email = texto(p, "email");
+            // "A" = aprovado; pendente, cancelado ou estornado não ocupa lugar.
+            if (email == null || email.isBlank() || !"A".equals(texto(p, "order_status"))) continue;
+            porEmail.merge(email.trim().toLowerCase(), 1, Integer::sum);
+        }
+        return raiz.path("pagination").path("has_next").asBoolean(false);
+    }
+
+    private static org.springframework.http.client.SimpleClientHttpRequestFactory comLimiteDeTempo() {
+        var f = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        f.setConnectTimeout(java.time.Duration.ofSeconds(5));
+        f.setReadTimeout(java.time.Duration.ofSeconds(15));
+        return f;
     }
 
     record Pagina(List<EventoSympla> eventos, boolean temProxima) {

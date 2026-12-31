@@ -32,6 +32,8 @@ import java.util.Optional;
  *     (garante que o e-mail existe e evita gente inflando a lista);
  *  3. ao confirmar, recebe o ingresso por e-mail e ele aparece no perfil de quem
  *     tem conta com esse e-mail.
+ * Evento do Sympla: o passo 3 leva a pessoa a retirar o ingresso lá, e é ele que conta para a
+ * meta (IngressosSymplaService).
  * Quem já está logado com e-mail verificado pula o passo 2.
  */
 @Service
@@ -42,12 +44,14 @@ public class ConviteService {
     private final ReservaRepository reservaRepository;
     private final ConvidadoRepository convidadoRepository;
     private final EmailService emailService;
+    private final IngressosSymplaService ingressos;
 
     public ConviteService(ReservaRepository reservaRepository, ConvidadoRepository convidadoRepository,
-                          EmailService emailService) {
+                          EmailService emailService, IngressosSymplaService ingressos) {
         this.reservaRepository = reservaRepository;
         this.convidadoRepository = convidadoRepository;
         this.emailService = emailService;
+        this.ingressos = ingressos;
     }
 
     @Transactional(readOnly = true)
@@ -112,7 +116,7 @@ public class ConviteService {
         convidado.setConfirmacaoExpiraEm(Instant.now().plus(VALIDADE_CONFIRMACAO));
         reservaRepository.saveAndFlush(reserva);
         emailService.confirmarConvite(email, convidado.getNome(), reserva.getNomeCliente(), reserva.nomeEvento(),
-                Datas.descrever(reserva), reserva.imagemDivulgacao(), token);
+                Datas.descrever(reserva), reserva.imagemDivulgacao(), token, reserva.isPorIngresso());
         return new RetiradaConviteDTO("PENDENTE", null, ConviteResumoDTO.de(reserva));
     }
 
@@ -158,15 +162,13 @@ public class ConviteService {
         c.setConfirmadoEm(Instant.now());
         reserva.atualizarStatus();
 
-        String quando = Datas.descrever(reserva);
-        String evento = reserva.nomeEvento();
-        String imagem = reserva.imagemDivulgacao();
-        emailService.ingresso(c.getEmail(), c.getNome(), reserva.getNomeCliente(), evento, quando, imagem, c.getCodigoIngresso());
-        if (antes != StatusReserva.CONFIRMADA && reserva.getStatus() == StatusReserva.CONFIRMADA) {
-            UsuarioModel dono = reserva.getUsuario();
-            emailService.mesaLiberada(dono.getEmail(), dono.getNome(), evento, quando, imagem, Boolean.TRUE.equals(reserva.getExclusiva()));
-            emailService.casaReservaConfirmada(ResumoReserva.de(reserva));
+        if (reserva.isPorIngresso()) {
+            emailService.retirarNoSympla(c.getEmail(), c.getNome(), reserva.getNomeCliente(), ResumoReserva.de(reserva));
+        } else {
+            emailService.ingresso(c.getEmail(), c.getNome(), reserva.getNomeCliente(), reserva.nomeEvento(),
+                    Datas.descrever(reserva), reserva.imagemDivulgacao(), c.getCodigoIngresso());
         }
+        ingressos.avisarMudanca(reserva, antes);
     }
 
     private void exigirAberta(ReservaModel reserva) {

@@ -55,12 +55,14 @@ public class EmailService {
     }
 
     @Async
-    public void confirmarConvite(String para, String nome, String anfitriao, String evento, String quando, String imagem, String token) {
+    public void confirmarConvite(String para, String nome, String anfitriao, String evento, String quando, String imagem, String token,
+                                 boolean porIngresso) {
         String url = link("/confirmar-convite?token=" + token);
         enviar(para, primeiro(anfitriao) + " te chamou pro Boteco do Hudson", "convite", url, imagem,
                 "Confirma tua presença, " + esc(primeiro(nome)) + "!",
-                esc(primeiro(anfitriao)) + " reservou mesa e te colocou na roda. Clique para confirmar e receber seu ingresso: "
-                        + "o convite só conta para a meta depois disso.",
+                esc(primeiro(anfitriao)) + " reservou mesa e te colocou na roda. Clique para confirmar e "
+                        + (porIngresso ? "retirar seu ingresso no Sympla: é ele que conta para garantir a mesa."
+                                : "receber seu ingresso: o convite só conta para a meta depois disso."),
                 detalhes(evento, quando), "CONFIRMAR E PEGAR INGRESSO",
                 "O link vale por 24 horas. Não sabe do que se trata? Ignore este e-mail.");
     }
@@ -76,16 +78,33 @@ public class EmailService {
                 "Se você tiver conta no site com este e-mail, o ingresso também aparece em Meu perfil.");
     }
 
+    /** Evento do Sympla: o ingresso de entrada é o de lá. */
+    @Async
+    public void retirarNoSympla(String para, String nome, String anfitriao, ResumoReserva r) {
+        String url = r.linkIngressos() == null ? link("/eventos") : r.linkIngressos();
+        enviar(para, "Falta retirar seu ingresso: " + r.evento(), "ingresso", url, r.imagem(),
+                "Agora retire seu ingresso, " + esc(primeiro(nome)) + "!",
+                "Você está na mesa de " + esc(primeiro(anfitriao)) + ". Para entrar e contar na mesa, retire o ingresso no Sympla usando "
+                        + "<strong>este mesmo e-mail</strong> (" + esc(para) + "). Se o off tiver esgotado, o ingresso pago conta igual.",
+                detalhes(r.evento(), r.quando()), "RETIRAR NO SYMPLA",
+                "Já retirou com este e-mail? Então está tudo certo, não precisa fazer mais nada.");
+    }
+
     @Async
     public void reservaCriada(String para, String nome, ResumoReserva r) {
         String url = link("/c/" + r.codigoConvite());
         enviar(para, "Sua reserva no Boteco do Hudson: agora chama a roda!", "reserva", url, r.imagem(),
                 "Reserva criada, " + esc(primeiro(nome)) + "!",
-                "Agora é com a turma: mande o link abaixo no grupo do WhatsApp. Quando <strong>" + r.meta()
-                        + " pessoas</strong> (contando você) confirmarem, " + (r.exclusiva() ? "a casa é sua" : "a mesa é sua")
+                (r.porIngresso()
+                        ? "Agora garanta os ingressos no Sympla, usando <strong>este mesmo e-mail</strong> (" + esc(para) + "). Você pode retirar "
+                                + "vários de uma vez ou mandar o link abaixo para cada amigo retirar o seu. Vale off ou pago: com <strong>"
+                                + r.meta() + " ingressos</strong>, contando o seu, a mesa é sua"
+                        : "Agora é com a turma: mande o link abaixo no grupo do WhatsApp. Quando <strong>" + r.meta()
+                                + " pessoas</strong> (contando você) confirmarem, " + (r.exclusiva() ? "a casa é sua" : "a mesa é sua"))
                         + ".<br><br><strong>Atenção ao prazo:</strong> se a meta não bater até <strong>" + esc(r.prazo())
                         + "</strong>, a reserva é cancelada automaticamente.",
                 detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo()))
+                        + (r.linkIngressos() == null ? "" : linha("Ingressos no Sympla", "<a href=\"" + esc(r.linkIngressos()) + "\" style=\"color:#ffb627\">" + esc(r.linkIngressos()) + "</a>"))
                         + linha("Link para os amigos", "<a href=\"" + esc(url) + "\" style=\"color:#ffb627\">" + esc(url) + "</a>"),
                 "ABRIR MEU LINK DE CONVITE",
                 "Acompanhe quem já confirmou em Meu perfil, no site.");
@@ -108,23 +127,25 @@ public class EmailService {
     public void lembreteMeta(String para, String nome, ResumoReserva r) {
         int faltam = r.meta() - r.confirmados();
         String url = link("/c/" + r.codigoConvite());
-        enviar(para, (faltam == 1 ? "Falta 1 pessoa" : "Faltam " + faltam + " pessoas") + " para garantir sua reserva", "lembrete-meta",
+        enviar(para, (faltam == 1 ? "Falta 1 " : "Faltam " + faltam + " ") + (r.porIngresso() ? (faltam == 1 ? "ingresso" : "ingressos") : (faltam == 1 ? "pessoa" : "pessoas")) + " para garantir sua reserva", "lembrete-meta",
                 url, r.imagem(),
                 "Chama mais gente, " + esc(primeiro(nome)) + "!",
-                "Sua reserva tem <strong>" + r.confirmados() + " de " + r.meta() + "</strong> pessoas confirmadas. Se a meta não bater até <strong>"
+                "Sua reserva tem <strong>" + r.confirmados() + " de " + r.meta() + "</strong> " + r.unidade() + ". Se a meta não bater até <strong>"
                         + esc(r.prazo()) + "</strong>, ela é cancelada automaticamente. Mande o link de novo no grupo.",
                 detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo())),
                 "ABRIR MEU LINK DE CONVITE",
-                "Quem recebeu o e-mail de confirmação precisa clicar no botão dele para contar na meta.");
+                r.porIngresso() ? "Contam os ingressos do Sympla no seu e-mail e no dos amigos que confirmaram pelo link. Esgotou o off? O pago conta igual."
+                        : "Quem recebeu o e-mail de confirmação precisa clicar no botão dele para contar na meta.");
     }
 
     @Async
     public void metaNaoBatida(String para, String nome, ResumoReserva r) {
         enviar(para, "Sua reserva foi cancelada: a meta não bateu", "reserva-cancelada", link("/reservar"), null,
                 "Não foi dessa vez, " + esc(primeiro(nome)),
-                "O prazo terminou com <strong>" + r.confirmados() + " de " + r.meta() + "</strong> pessoas confirmadas, então "
-                        + "a reserva foi cancelada. Os amigos que já tinham confirmado não são avisados pelo site: dê um toque neles.",
-                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "Você não paga nada por isso.");
+                "O prazo terminou com <strong>" + r.confirmados() + " de " + r.meta() + "</strong> " + r.unidade() + ", então "
+                        + "a reserva da mesa foi cancelada. Os amigos que já tinham confirmado não são avisados pelo site: dê um toque neles."
+                        + (r.porIngresso() ? " Os ingressos retirados no Sympla continuam valendo para a entrada." : ""),
+                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "A reserva não tem custo.");
     }
 
     @Async
@@ -142,7 +163,7 @@ public class EmailService {
     public void casaReservaNova(ResumoReserva r) {
         avisarCasa("Nova reserva", r, "Nova reserva no site",
                 "<strong>" + esc(r.cliente()) + "</strong> fez uma reserva. Ela só vale quando " + r.meta()
-                        + " pessoas confirmarem até " + esc(r.prazo()) + ". Você recebe outro e-mail quando isso mudar.");
+                        + (r.porIngresso() ? " ingressos do Sympla saírem para a turma até " : " pessoas confirmarem até ") + esc(r.prazo()) + ". Você recebe outro e-mail quando isso mudar.");
     }
 
     @Async
@@ -162,7 +183,7 @@ public class EmailService {
     @Async
     public void casaVoltouAEsperar(ResumoReserva r) {
         avisarCasa("Reserva voltou a esperar gente", r, "Saiu gente da lista",
-                "A reserva de <strong>" + esc(r.cliente()) + "</strong> tinha batido a meta, mas um convidado foi removido. "
+                "A reserva de <strong>" + esc(r.cliente()) + "</strong> tinha batido a meta, mas saiu gente da lista ou um ingresso foi cancelado. "
                         + "Ela volta a valer se completar até " + esc(r.prazo()) + ".");
     }
 
@@ -182,7 +203,7 @@ public class EmailService {
                         + linha("WhatsApp", esc(r.telefone()))
                         + linha("Para", esc(para)) + linha("Quando", esc(r.quando()))
                         + linha("Pessoas", r.pessoas() + " lugares")
-                        + linha("Confirmados", r.confirmados() + " de " + r.meta()),
+                        + linha(r.porIngresso() ? "Ingressos do Sympla" : "Confirmados", r.confirmados() + " de " + r.meta()),
                 "CHAMAR O CLIENTE NO WHATSAPP",
                 "Todas as reservas ficam no painel do site: " + esc(link("/dashboard")));
     }

@@ -44,7 +44,15 @@ public class ReservaController {
     @ResponseStatus(HttpStatus.CREATED)
     public ReservaResponseDTO criar(@Valid @RequestBody ReservaRequestDTO dto,
                                     @AuthenticationPrincipal UsuarioModel usuario) {
-        return reservaService.criarReserva(dto, usuario);
+        ReservaResponseDTO criada = reservaService.criarReserva(dto, usuario);
+        // Quem já tinha ingresso no Sympla antes de reservar começa com ele contado.
+        return criada.porIngresso() ? reservaService.conferirIngressos(criada.id(), usuario, true) : criada;
+    }
+
+    /** "Já retirei no Sympla": confere os ingressos na hora. */
+    @PostMapping("/{id}/conferir-ingressos")
+    public ReservaResponseDTO conferirIngressos(@PathVariable Long id, @AuthenticationPrincipal UsuarioModel usuario) {
+        return reservaService.conferirIngressos(id, usuario, false);
     }
 
     /** Somente ADMIN (regra em SecurityConfig): todas as reservas, para o dashboard. */
@@ -78,6 +86,8 @@ public class ReservaController {
     @DeleteMapping("/{id}/convidados/{convidadoId}")
     public ReservaResponseDTO removerConvidado(@PathVariable Long id, @PathVariable Long convidadoId,
                                                @AuthenticationPrincipal UsuarioModel usuario) {
-        return reservaService.removerConvidado(id, convidadoId, usuario);
+        ReservaResponseDTO r = reservaService.removerConvidado(id, convidadoId, usuario);
+        // Os ingressos de quem saiu deixam de contar já, sem esperar a próxima conferência.
+        return r.porIngresso() ? reservaService.conferirIngressos(id, usuario, true) : r;
     }
 }

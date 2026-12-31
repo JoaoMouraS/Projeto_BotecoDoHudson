@@ -40,6 +40,20 @@ class SymplaClientTest {
     }
 
     @Test
+    void somaIngressosPorEmailEIgnoraOsNaoAprovados() {
+        var porEmail = new java.util.HashMap<String, Integer>();
+        boolean temProxima = SymplaClient.somarIngressos("""
+                {"data":[{"email":"Ana@x.com","order_status":"A","ticket_name":"OFF"},
+                         {"email":"ana@x.com","order_status":"A","ticket_name":"OFF"},
+                         {"email":"ana@x.com","order_status":"C"},
+                         {"email":"bia@x.com","order_status":"A","ticket_name":"PAGO"},
+                         {"email":null,"order_status":"A"}],
+                 "pagination":{"has_next":true}}""", porEmail);
+        assertThat(temProxima).isTrue();
+        assertThat(porEmail).containsOnly(java.util.Map.entry("ana@x.com", 2), java.util.Map.entry("bia@x.com", 1));
+    }
+
+    @Test
     void entendeOsTresFormatosDeData() {
         assertThat(SymplaClient.data("2026-11-29 17:00:00")).isEqualTo(LocalDateTime.of(2026, 11, 29, 17, 0));
         assertThat(SymplaClient.data("2026-11-29T17:00:00-03:00")).isEqualTo(LocalDateTime.of(2026, 11, 29, 17, 0));

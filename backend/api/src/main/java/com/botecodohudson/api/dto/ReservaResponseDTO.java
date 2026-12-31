@@ -25,7 +25,9 @@ public record ReservaResponseDTO(
         StatusReserva status,
         boolean checkIn,
         String codigoConvite,
-        List<Convidado> convidados
+        List<Convidado> convidados,
+        boolean porIngresso,
+        String linkIngressos
 ) {
     /** Só id e nome: telefone/e-mail dos amigos não são mostrados nem ao anfitrião. */
     public record Convidado(Long id, String nome) {
@@ -54,7 +56,9 @@ public record ReservaResponseDTO(
                 r.getStatus(),
                 r.getCheckInEm() != null,
                 r.getCodigoConvite(),
-                r.getConvidadosConfirmados().stream().map(c -> new Convidado(c.getId(), c.getNome())).toList()
+                r.getConvidadosConfirmados().stream().map(c -> new Convidado(c.getId(), c.getNome())).toList(),
+                r.isPorIngresso(),
+                r.linkIngressos()
         );
     }
 }

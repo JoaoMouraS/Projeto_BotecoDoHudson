@@ -23,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -45,16 +47,20 @@ public class ReservaService {
     private final ImagemService imagemService;
     private final EmailService emailService;
     private final ReservaRegras regras;
+    private final IngressosSymplaService ingressos;
+    private final TransactionTemplate tx;
 
     public ReservaService(ReservaRepository reservaRepository, EventoRepository eventoRepository,
                           EventoService eventoService, ImagemService imagemService, EmailService emailService,
-                          ReservaRegras regras) {
+                          ReservaRegras regras, IngressosSymplaService ingressos, TransactionTemplate tx) {
         this.reservaRepository = reservaRepository;
         this.eventoRepository = eventoRepository;
         this.eventoService = eventoService;
         this.imagemService = imagemService;
         this.emailService = emailService;
         this.regras = regras;
+        this.ingressos = ingressos;
+        this.tx = tx;
     }
 
     /** O que dá para fazer num dia: reservar pelo evento ou fechar a casa (exclusiva). */
@@ -170,6 +176,16 @@ public class ReservaService {
         return ReservaResponseDTO.de(reserva);
     }
 
+    /** Evento do Sympla: lê agora os ingressos retirados e devolve a reserva com a contagem nova. */
+    public ReservaResponseDTO conferirIngressos(Long id, UsuarioModel solicitante, boolean forcar) {
+        EventoModel evento = tx.execute(s -> {
+            ReservaModel r = buscarComPermissao(id, solicitante);
+            return r.isPorIngresso() && r.getStatus().ativa() ? r.getEvento() : null;
+        });
+        if (evento != null) ingressos.conferir(evento, forcar);
+        return tx.execute(s -> ReservaResponseDTO.de(buscarComPermissao(id, solicitante)));
+    }
+
     /** Conta excluída leva as reservas junto: a casa precisa saber das que ainda iam acontecer. */
     @Transactional(readOnly = true)
     public void avisarCasaContaExcluida(UsuarioModel usuario) {
@@ -186,9 +202,7 @@ public class ReservaService {
         if (!removido) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         StatusReserva antes = reserva.getStatus();
         reserva.atualizarStatus();
-        if (antes == StatusReserva.CONFIRMADA && reserva.getStatus() == StatusReserva.AGUARDANDO_CONVIDADOS) {
-            emailService.casaVoltouAEsperar(ResumoReserva.de(reserva));
-        }
+        ingressos.avisarMudanca(reserva, antes);
         return ReservaResponseDTO.de(reserva);
     }
 
@@ -221,11 +235,18 @@ public class ReservaService {
      * 20h à 0h55: fora desse horário não há o que fazer, e o banco (Neon) pode dormir.
      */
     @Scheduled(cron = "0 */5 0,20-23 * * *", zone = "America/Sao_Paulo")
-    @Transactional
     public int encerrarVencidas() {
         LocalDateTime agora = Horario.agora();
+        Set<Long> semResposta = ingressos.atualizarVencidas(agora);
+        return tx.execute(s -> encerrar(agora, semResposta));
+    }
 
-        List<ReservaModel> semMeta = reservaRepository.semMetaNoPrazo(agora);
+    private int encerrar(LocalDateTime agora, Set<Long> semResposta) {
+        // O Sympla não respondeu: espera a próxima rodada, por até 12 h, em vez de cancelar no escuro.
+        List<ReservaModel> semMeta = reservaRepository.semMetaNoPrazo(agora).stream()
+                .filter(r -> r.getEvento() == null || !semResposta.contains(r.getEvento().getId())
+                        || r.getPrazoMeta().isBefore(agora.minusHours(12)))
+                .toList();
         for (ReservaModel r : semMeta) {
             r.setStatus(StatusReserva.CANCELADA);
             ResumoReserva resumo = ResumoReserva.de(r);
@@ -247,8 +268,12 @@ public class ReservaService {
 
     /** Na véspera do prazo (ou no dia), lembra quem ainda não bateu a meta. Um lembrete por reserva. */
     @Scheduled(cron = "0 0 10-19 * * *", zone = "America/Sao_Paulo")
-    @Transactional
     public int lembrarMetas() {
+        ingressos.atualizarComPrazoAte(fimDeAmanha());
+        return tx.execute(s -> lembrar());
+    }
+
+    private int lembrar() {
         List<ReservaModel> pendentes = reservaRepository.paraLembrar(Horario.agora(), fimDeAmanha());
         for (ReservaModel r : pendentes) {
             r.setAvisoMetaEm(Instant.now());

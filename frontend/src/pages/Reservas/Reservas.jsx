@@ -161,6 +161,9 @@ const Reservas = () => {
   const whatsPoucaGente = linkWhatsApp(BOTECO.whatsappReservas,
     `Oi! Quero reservar uma mesa no Boteco do Hudson para menos de ${minimoMesa} pessoas.`);
 
+  // Evento do Sympla: a mesa é garantida pelos ingressos retirados lá.
+  const porIngresso = escolha?.tipo === 'evento' && escolha.evento.fonte === 'SYMPLA';
+
   const naoVerificado = isAutenticado && usuario && !usuario.emailVerificado;
 
   return (
@@ -282,8 +285,14 @@ const Reservas = () => {
                   <span className="subtitle">PEDIDO ENVIADO</span>
                   <h2>AGORA CHAMA A RODA.</h2>
                   <p>
-                    Mandamos o link para o seu e-mail também. Quando <strong>{reservaCriada.metaMinima} pessoas</strong>{' '}
-                    (contando você) confirmarem, a {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é sua'}. Sem a meta até{' '}
+                    Mandamos o link para o seu e-mail também.{' '}
+                    {reservaCriada.porIngresso ? (
+                      <>Com <strong>{reservaCriada.metaMinima} ingressos do Sympla</strong> (contando o seu), a mesa é sua.</>
+                    ) : (
+                      <>Quando <strong>{reservaCriada.metaMinima} pessoas</strong> (contando você) confirmarem, a{' '}
+                        {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é sua'}.</>
+                    )}{' '}
+                    Sem a meta até{' '}
                     <strong>{prazoPorExtenso(reservaCriada.prazoMeta)}</strong>, a reserva é cancelada.
                   </p>
                   {erro && <p className="aviso aviso--erro">{erro}</p>}
@@ -370,17 +379,24 @@ const Reservas = () => {
 
             <div className="reservas-info-box">
               {reservaCriada ? (
-                <ConviteCard reserva={reservaCriada} />
+                <ConviteCard reserva={reservaCriada} onAtualizar={setReservaCriada} />
               ) : (
                 <>
                   <span className="subtitle">CONFIRMAÇÃO DA TURMA</span>
                   <h2>COMO FUNCIONA</h2>
                   <ol className="reservas-passos">
                     <li><strong>Reserve</strong> e receba seu link de convite (no site e no e-mail).</li>
-                    <li><strong>Mande no grupo.</strong> Cada amigo confirma pelo e-mail e ganha o ingresso.</li>
+                    {porIngresso ? (
+                      <li>
+                        <strong>Retirem os ingressos no Sympla.</strong> Você pega vários com o e-mail da sua conta, ou cada amigo
+                        entra pelo link e retira o dele. Off e pago contam igual.
+                      </li>
+                    ) : (
+                      <li><strong>Mande no grupo.</strong> Cada amigo confirma pelo e-mail e ganha o ingresso.</li>
+                    )}
                     <li>
-                      <strong>Meta batida, {escolha.tipo === 'evento' ? 'mesa liberada' : 'casa sua'}:</strong> {minimo} pessoas
-                      confirmadas, contando você.
+                      <strong>Meta batida, {escolha.tipo === 'evento' ? 'mesa liberada' : 'casa sua'}:</strong> {minimo}{' '}
+                      {porIngresso ? 'ingressos retirados, contando o seu.' : 'pessoas confirmadas, contando você.'}
                     </li>
                     <li>
                       <strong>Fique de olho no prazo:</strong> sem a meta até{' '}
@@ -403,8 +419,13 @@ const Reservas = () => {
           <details>
             <summary>Como reservo mesa em dia de evento?</summary>
             <p>Escolha o evento em “Próximos eventos”, preencha o formulário e compartilhe o link de convite. A mesa é para
-              {` ${regras?.minimoPessoas ?? 8} a ${regras?.maximoPessoas ?? 30}`} pessoas e é liberada quando {regras?.minimoPessoas ?? 8} confirmarem (contando você).
-              A reserva da mesa é separada do ingresso do evento no Sympla, quando houver.</p>
+              {` ${regras?.minimoPessoas ?? 8} a ${regras?.maximoPessoas ?? 30}`} pessoas. Se o evento tem ingresso no Sympla, ela é liberada quando a turma retirar {regras?.minimoPessoas ?? 8} ingressos lá;
+              se não tem, quando {regras?.minimoPessoas ?? 8} pessoas confirmarem pelo link. Você conta nos dois casos.</p>
+          </details>
+          <details>
+            <summary>O off esgotou. Ainda consigo reservar?</summary>
+            <p>Sim. O ingresso pago do Sympla conta igual ao off. Use no Sympla o mesmo e-mail da sua conta aqui no site, e seus
+              amigos, o mesmo e-mail com que entraram pelo link: é assim que a gente sabe quais ingressos são da sua mesa.</p>
           </details>
           <details>
             <summary>Até que horas minha mesa fica guardada?</summary>
@@ -431,8 +452,8 @@ const Reservas = () => {
           </details>
           <details>
             <summary>Meus amigos precisam criar conta?</summary>
-            <p>Não. Eles abrem o link, colocam nome e e-mail e confirmam pelo e-mail que receberem. O ingresso chega na hora
-              por e-mail e, se tiverem conta com esse e-mail, aparece também no perfil deles.</p>
+            <p>Não. Eles abrem o link, colocam nome e e-mail e confirmam pelo e-mail que receberem. Em evento do
+              Sympla, retiram o ingresso lá com esse mesmo e-mail. Nos outros, o ingresso chega na hora por e-mail.</p>
           </details>
           <details>
             <summary>Como funciona o link de aniversário?</summary>

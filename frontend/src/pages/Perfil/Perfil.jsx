@@ -224,7 +224,7 @@ const Perfil = () => {
                     <input id={`capa-${r.id}`} type="file" accept="image/*" hidden onChange={enviarCapa(r.id)} />
                   </div>
                 )}
-                <ConviteCard reserva={r} onRemoverConvidado={removerConvidado(r.id)} />
+                <ConviteCard reserva={r} onRemoverConvidado={removerConvidado(r.id)} onAtualizar={trocarReserva} />
                 {r.convidadosPendentes > 0 && (
                   <p className="perfil-pendentes">+{r.convidadosPendentes} aguardando confirmar pelo e-mail</p>
                 )}
