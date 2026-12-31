@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import api, { mensagemDeErro } from '../../services/api';
 import { formatarDataHora, mesmoDia } from '../../utils/formatar';
 import { STATUS_LABEL } from '../../utils/convite';
+import FotosAdmin from './FotosAdmin';
 import './Dashboard.css';
 
 const ATIVAS = ['AGUARDANDO_CONVIDADOS', 'CONFIRMADA'];
@@ -85,6 +86,7 @@ const Dashboard = () => {
           <a href="#hoje" className="active">Hoje</a>
           <a href="#reservas">Reservas <span className="badge">{proximas.length}</span></a>
           <a href="#eventos">Eventos</a>
+          <a href="#fotos">Fotos</a>
           <Link to="/">Ver o site</Link>
         </nav>
       </aside>
@@ -188,6 +190,8 @@ const Dashboard = () => {
             </form>
           </div>
         </div>
+
+        <FotosAdmin />
       </main>
     </div>
   );

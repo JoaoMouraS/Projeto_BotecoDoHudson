@@ -12,7 +12,7 @@
 }
 
 .sidebar-logo {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: bold;
   font-size: 1.2rem;
   margin-bottom: 40px;
@@ -42,13 +42,13 @@
 }
 
 .sidebar-nav a.active, .sidebar-nav a:hover {
-  background-color: rgba(255, 102, 0, 0.1);
-  color: var(--color-accent);
+  background-color: rgba(223, 98, 16, 0.1);
+  color: var(--color-accent-text);
 }
 
 .badge {
   background-color: var(--color-accent);
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   padding: 2px 8px;
   border-radius: 10px;
   font-size: 0.8rem;
@@ -104,7 +104,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: bold;
 }
 
@@ -167,7 +167,7 @@
 }
 
 .box-header a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: bold;
@@ -280,7 +280,7 @@
 }
 
 .reservas-tabela .status-aguardando_convidados {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .dashboard-main > .table-box {
@@ -299,7 +299,7 @@
 .btn-checkin {
   background: transparent;
   border: 1px solid var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-weight: 700;
@@ -358,4 +358,90 @@
 
 .evento-form .btn-submit {
   padding: 12px;
+}
+
+/* Fotos dos eventos */
+.fotos-admin {
+  margin-top: 24px;
+}
+
+.fotos-admin .aviso,
+.fotos-admin__albuns {
+  margin-bottom: 18px;
+}
+
+.fotos-admin__novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fotos-admin__novo label {
+  flex: 1 1 200px;
+  font-size: 0.9rem;
+}
+
+.fotos-admin__novo input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+}
+
+.fotos-admin__novo .btn-submit {
+  padding: 12px 20px;
+}
+
+.fotos-admin__albuns,
+.fotos-admin__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fotos-admin__albuns .btn-checkin {
+  white-space: normal;
+  text-align: left;
+}
+
+.fotos-admin__albuns .btn-checkin[aria-pressed="true"] {
+  background: var(--caramelo);
+  color: var(--marrom);
+}
+
+.fotos-admin h4 {
+  font-size: 1.3rem;
+}
+
+.fotos-admin__acoes {
+  margin: 12px 0 18px;
+}
+
+.fotos-admin__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.fotos-admin__grade li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.fotos-admin__grade img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.fotos-admin__grade button {
+  background: none;
+  color: var(--color-danger);
+  text-decoration: underline;
 }

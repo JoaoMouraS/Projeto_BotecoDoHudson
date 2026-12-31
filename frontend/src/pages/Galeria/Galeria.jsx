@@ -1,148 +1,75 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "../../components/Header/Header";
-import { BOTECO } from "../../utils/boteco";
+import Bandeirinhas from "../../components/Bandeirinhas/Bandeirinhas";
+import api, { mensagemDeErro } from "../../services/api";
+import { BOTECO, LINK_INSTAGRAM } from "../../utils/boteco";
+import { dataPorExtenso } from "../../utils/formatar";
 import "./Galeria.css";
 
-const FILTERS = ["Todos", "Pagode do Hudson", "18 Jun 2024"];
+/** Minúsculas e sem acento, para "domingao" achar "Domingão". */
+const simples = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-// Troque por dados reais vindos da API (ver services/gallery.js)
-const PHOTOS = [
-  { id: 1, event: "Pagode do Hudson", date: "18 Jun 2024", src: "/gallery/1.jpg" },
-  { id: 2, event: "Pagode do Hudson", date: "18 Jun 2024", src: "/gallery/2.jpg" },
-  { id: 3, event: "Feijoada & Batuque", date: "22 Jun 2024", src: "/gallery/3.jpg" },
-  { id: 4, event: "Pagode do Hudson", date: "18 Jun 2024", src: "/gallery/4.jpg" },
-  { id: 5, event: "Sexta no Terraço", date: "29 Jun 2024", src: "/gallery/5.jpg" },
-  { id: 6, event: "Feijoada & Batuque", date: "22 Jun 2024", src: "/gallery/6.jpg" },
-];
-
+/** Álbuns de fotos, um por noite. */
 export default function Galeria() {
-  const [activeFilter, setActiveFilter] = useState("Todos");
-  const [selfiePreview, setSelfiePreview] = useState(null);
-  const [searching, setSearching] = useState(false);
-  const fileInputRef = useRef(null);
-  const cameraInputRef = useRef(null);
+  const [albuns, setAlbuns] = useState(null);
+  const [erro, setErro] = useState("");
+  const [busca, setBusca] = useState("");
 
-  const handleSelfieFile = (file) => {
-    if (!file) return;
-    setSelfiePreview(URL.createObjectURL(file));
-    setSearching(true);
+  useEffect(() => {
+    api.get("/api/albuns")
+      .then(({ data }) => setAlbuns(data.filter((a) => a.total > 0)))
+      .catch((err) => setErro(mensagemDeErro(err, "Não deu para carregar as fotos. Atualize a página.")));
+  }, []);
 
-    // Aqui entra a chamada real pro backend de reconhecimento facial.
-    // Ver explicação de arquitetura na resposta em texto.
-    // Exemplo:
-    // const formData = new FormData();
-    // formData.append("selfie", file);
-    // const res = await fetch("/api/gallery/search-by-face", { method: "POST", body: formData });
-    // const matches = await res.json();
-
-    setTimeout(() => setSearching(false), 1200); // placeholder de loading
-  };
-
-  const filteredPhotos =
-    activeFilter === "Todos"
-      ? PHOTOS
-      : PHOTOS.filter((p) => p.event === activeFilter || p.date === activeFilter);
+  const termos = simples(busca).split(/\s+/).filter(Boolean);
+  const achados = albuns?.filter((a) => {
+    const [ano, mes, dia] = a.data.split("-");
+    const alvo = simples(`${a.nome} ${dataPorExtenso(a.data)} ${dia}/${mes}/${ano}`);
+    return termos.every((t) => alvo.includes(t));
+  });
 
   return (
     <>
       <Header />
-
-      <main className="galeria container">
-        <span className="eyebrow">A noite em imagens</span>
-        <h1 className="galeria__title">Procura seu sorriso.</h1>
-
-        {/* BUSCA POR ROSTO */}
-        <section className="face-search">
-          <div className="face-search__text">
-            <span className="eyebrow">Busca por rosto</span>
-            <h2 className="face-search__title">Encontre suas fotos</h2>
-            <p className="face-search__desc">
-              Envie uma selfie ou use a câmera. Nosso fotógrafo digital
-              procura você no meio da roda.
-            </p>
-            {searching && (
-              <p className="face-search__status" role="status">
-                Procurando seu rosto nas fotos da noite…
-              </p>
+      <main className="fotos">
+        <section className="fotos__topo">
+          <Bandeirinhas />
+          <div className="container">
+            <h1>Procura seu sorriso.</h1>
+            <p>Escolha a noite em que você veio e baixe as suas fotos.</p>
+            {albuns?.length > 0 && (
+              <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
+                aria-label="Buscar por evento ou data" placeholder="Domingão, janeiro ou 03/01" />
             )}
-          </div>
-
-          <div className="face-search__actions">
-            {selfiePreview ? (
-              <img
-                src={selfiePreview}
-                alt="Sua selfie enviada"
-                className="face-search__preview"
-              />
-            ) : (
-              <>
-                <button
-                  className="face-search__btn"
-                  aria-label="Enviar foto"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  ⬆
-                </button>
-                <button
-                  className="face-search__btn"
-                  aria-label="Usar câmera"
-                  onClick={() => cameraInputRef.current?.click()}
-                >
-                  📷
-                </button>
-              </>
-            )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => handleSelfieFile(e.target.files?.[0])}
-            />
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="user"
-              hidden
-              onChange={(e) => handleSelfieFile(e.target.files?.[0])}
-            />
           </div>
         </section>
 
-        {/* FILTROS */}
-        <div className="galeria__filters">
-          {FILTERS.map((filter) => (
-            <button
-              key={filter}
-              className={`filter-pill ${
-                activeFilter === filter ? "filter-pill--active" : ""
-              }`}
-              onClick={() => setActiveFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-
-        {/* GRID DE FOTOS */}
-        <div className="galeria__grid">
-          {filteredPhotos.map((photo) => (
-            <figure key={photo.id} className="photo-card">
-              <img src={photo.src} alt={`Foto de ${photo.event}`} loading="lazy" />
-              <span className="photo-card__watermark">Boteco do Hudson</span>
-            </figure>
-          ))}
+        <div className="container fotos__conteudo">
+          {erro && <p className="fotos__recado" role="alert">{erro}</p>}
+          {!erro && albuns === null && <p className="fotos__recado">Carregando as fotos…</p>}
+          {albuns?.length === 0 && (
+            <div className="fotos__recado">
+              <h2>As primeiras fotos chegam depois da próxima roda.</h2>
+              <p>Enquanto isso, veja a casa no <a href={LINK_INSTAGRAM} target="_blank" rel="noreferrer">@{BOTECO.instagram}</a> ou <Link to="/eventos">escolha a sua noite</Link>.</p>
+            </div>
+          )}
+          {albuns?.length > 0 && achados.length === 0 && (
+            <p className="fotos__recado">Nenhuma noite com “{busca}”. Tente o mês ou o nome do evento.</p>
+          )}
+          <ul className="albuns">
+            {achados?.map((a) => (
+              <li key={a.id}>
+                <Link to={`/fotos/${a.id}`} className="album">
+                  <img src={a.fotos[0].miniaturaUrl} alt="" loading="lazy" />
+                  <strong>{a.nome}</strong>
+                  <span>{dataPorExtenso(a.data)} · {a.total} {a.total === 1 ? "foto" : "fotos"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </main>
-
-      <footer className="footer">
-        <div className="container footer__inner">
-          <span className="footer__brand">Boteco do Hudson</span>
-          <span className="footer__meta">{BOTECO.cidade} · Desde {BOTECO.desde}</span>
-        </div>
-      </footer>
     </>
   );
 }

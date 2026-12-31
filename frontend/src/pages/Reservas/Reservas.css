@@ -7,7 +7,7 @@
 }
 
 .reservas-header .subtitle {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   letter-spacing: 2px;
   font-size: 12px;
 }
@@ -83,7 +83,7 @@
 
 .btn-submit {
   background-color: var(--color-accent);
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   border: none;
   padding: 15px 30px;
   font-weight: bold;
@@ -116,7 +116,7 @@
 .qr-box {
   display: flex;
   background-color: #FFF;
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   padding: 20px;
   gap: 20px;
   border-radius: 4px;
@@ -133,13 +133,13 @@
 }
 
 .qr-link p {
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   margin: 0 0 5px 0;
   font-weight: bold;
 }
 
 .qr-link span {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   display: block;
   margin-bottom: 10px;
 }
@@ -147,7 +147,7 @@
 .qr-link button {
   background: none;
   border: none;
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
   font-weight: bold;
   text-decoration: underline;
   cursor: pointer;
@@ -249,7 +249,7 @@
 }
 
 .reserva-sucesso a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .btn-submit:disabled {
@@ -262,7 +262,7 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .reservas-content > * {
@@ -347,7 +347,7 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(18, 12, 8, 0.85);
+  background: rgba(62, 22, 12, 0.85);
   backdrop-filter: blur(6px);
   border-radius: var(--radius-sm);
   padding: 6px 10px;
@@ -563,7 +563,7 @@
 
 .reservas-faq summary::after {
   content: "+";
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-size: 1.4rem;
   line-height: 1;
   transition: transform 0.2s ease;
@@ -660,4 +660,34 @@
   margin-top: 8px;
   color: var(--color-text-muted);
   font-size: 0.8rem;
+}
+
+/* Topo laranja de ponta a ponta: a sombra pinta para fora da coluna e o clip-path corta em cima e embaixo. */
+.reservas-container .reservas-header {
+  margin-top: -80px;
+  margin-bottom: 48px;
+  padding: 64px 0 48px;
+  background: var(--laranja);
+  box-shadow: 0 0 0 100vmax var(--laranja);
+  clip-path: inset(0 -100vmax);
+}
+
+.reservas-header .subtitle,
+.reservas-header > p {
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.reservas-header h1 {
+  font-weight: 400;
+  color: var(--creme);
+}
+
+.reservas-header .text-orange {
+  background: none;
+  color: var(--marrom);
+}
+
+.reservas-header blockquote {
+  background: var(--marrom);
 }

@@ -19,3 +19,8 @@ export function mesmoDia(iso, ref = new Date()) {
     d.getDate() === ref.getDate()
   );
 }
+
+/** "2027-01-03" (só a data, sem fuso) -> "domingo, 3 de janeiro de 2027". */
+export function dataPorExtenso(data) {
+  return new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}

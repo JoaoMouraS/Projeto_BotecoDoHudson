@@ -26,7 +26,7 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 ::selection {
   background-color: var(--color-accent);
-  color: var(--color-bg-elevated);
+  color: var(--color-on-accent);
 }
 
 a:focus-visible,

@@ -33,7 +33,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(18, 12, 8, 0.25), rgba(18, 12, 8, 0.85));
+  background: linear-gradient(180deg, rgba(62, 22, 12, 0.25), rgba(62, 22, 12, 0.85));
 }
 
 .ingresso__topo[style] {

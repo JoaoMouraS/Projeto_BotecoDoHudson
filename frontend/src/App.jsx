@@ -1,10 +1,12 @@
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { RotaAdmin, RotaLogado, RotaVisitante } from "./routes/RotasProtegidas";
 import Home from "./pages/Home/Home";
 import Cadastro from "./pages/Cadastro/Cadastro";
 import Reservas from "./pages/Reservas/Reservas";
 import Login from "./pages/Login/Login";
+import Galeria from "./pages/Galeria/Galeria";
+import Album from "./pages/Galeria/Album";
 import Eventos from "./pages/Eventos/Eventos";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import Perfil from "./pages/Perfil/Perfil";
@@ -26,10 +28,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          {/* Galeria fora do ar até ter fotos reais e a busca por rosto funcionar.
-              Para voltar: importe pages/Galeria/Galeria, troque o Navigate por <Galeria />
-              e devolva o link "Fotos" em components/Header/Header.jsx. */}
-          <Route path="/fotos" element={<Navigate to="/" replace />} />
+          <Route path="/fotos" element={<Galeria />} />
+          <Route path="/fotos/:id" element={<Album />} />
           <Route
             path="/login"
             element={

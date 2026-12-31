@@ -1,27 +1,35 @@
 :root {
-  /* Cores - paleta "boteco à noite": madeira escura, brasa e cerveja gelada */
-  --color-bg: #120c08;
-  --color-bg-elevated: #1e140d;
-  --color-bg-elevated-2: #2a1c12;
-  --color-surface-line: #3a2717;
+  /* Paleta do Boteco: laranja #DF6210, caramelo #F9BE79 e marrom #3E160C.
+     Laranja e caramelo são SUPERFÍCIES (blocos, botões). Texto colorido sobre marrom é caramelo:
+     laranja em letra pequena não tem contraste suficiente. */
+  --laranja: #df6210;
+  --caramelo: #f9be79;
+  --marrom: #3e160c;
+  --creme: #fff3e1;
 
-  --color-accent: #ff5a1f;        /* brasa */
-  --color-accent-hover: #ff7a3d;
-  --color-accent-2: #ffb627;      /* cerveja/âmbar */
-  --color-accent-soft: rgba(255, 90, 31, 0.14);
-  --gradient-brasa: linear-gradient(135deg, #ff4d1a 0%, #ff7a1f 55%, #ffb627 100%);
+  --color-bg: var(--marrom);
+  --color-bg-elevated: #4d1e12;
+  --color-bg-elevated-2: #5c2617;
+  --color-surface-line: #7d3c26;
+
+  --color-accent: var(--laranja);
+  --color-accent-hover: #ef7a2a;
+  --color-accent-2: var(--caramelo);
+  --color-accent-text: var(--caramelo);
+  --color-accent-soft: rgba(249, 190, 121, 0.14);
+  --gradient-brasa: linear-gradient(135deg, #ec7424 0%, #f39a4c 55%, #f9be79 100%);
 
   --color-success: #3ddc84;
-  --color-danger: #ff6b6b;
+  --color-danger: #ff9a8a;
 
-  --color-text: #fbf4ea;
-  --color-text-muted: #c4b3a0;
-  --color-on-accent: #160d07;
+  --color-text: #fff3e1;
+  --color-text-muted: #e3c6ab;
+  --color-on-accent: #2a0d06;
   --color-border: rgba(251, 244, 234, 0.1);
   --color-border-strong: rgba(251, 244, 234, 0.2);
 
   --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --shadow-glow: 0 10px 30px -8px rgba(255, 90, 31, 0.55);
+  --shadow-glow: 0 10px 30px -8px rgba(223, 98, 16, 0.55);
 
   /* Tipografia */
   --font-display: "Anton", "Archivo Black", sans-serif;
