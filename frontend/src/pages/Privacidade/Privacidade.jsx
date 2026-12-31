@@ -1,3 +1,4 @@
+import { BOTECO } from "../../utils/boteco";
 import Header from "../../components/Header/Header";
 import "./Privacidade.css";
 
@@ -20,7 +21,7 @@ export default function Privacidade() {
         <section>
           <h2>1. Quem cuida dos seus dados</h2>
           <p>
-            O controlador dos dados é o <strong>Boteco do Hudson</strong> ([PREENCHER razão social], CNPJ [PREENCHER]).
+            O controlador dos dados é o <strong>Boteco do Hudson</strong> ({BOTECO.razaoSocial}, CNPJ {BOTECO.cnpj}).
             Encarregado (DPO) e canal para assuntos de privacidade: <strong>[PREENCHER e-mail de privacidade]</strong>.
           </p>
         </section>
