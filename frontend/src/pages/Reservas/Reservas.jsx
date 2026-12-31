@@ -4,7 +4,10 @@ import Header from "../../components/Header/Header";
 import ConviteCard from '../../components/ConviteCard/ConviteCard';
 import { useAuth } from '../../context/AuthContext';
 import api, { mensagemDeErro } from '../../services/api';
+import { prazoPorExtenso } from '../../utils/convite';
 import { formDataComArquivo, prepararImagem } from '../../utils/imagem';
+import { BOTECO, linkWhatsApp } from '../../utils/boteco';
+import { RECADOS_ANIVERSARIO } from '../../utils/recados';
 import './Reservas.css';
 
 const hojeISO = (somarDias = 0) => {
@@ -152,6 +155,11 @@ const Reservas = () => {
     }
   };
 
+  const minimoMesa = regras?.minimoPessoas ?? 8;
+  const diasPrazo = regras?.diasPrazoExclusiva ?? 3;
+  const whatsPoucaGente = linkWhatsApp(BOTECO.whatsappReservas,
+    `Oi! Quero reservar uma mesa no Boteco do Hudson para menos de ${minimoMesa} pessoas.`);
+
   const naoVerificado = isAutenticado && usuario && !usuario.emailVerificado;
 
   return (
@@ -165,6 +173,12 @@ const Reservas = () => {
             Escolha um evento da casa ou uma data. Você recebe um link para chamar a roda e, quando a turma confirma,
             a mesa é sua.
           </p>
+          <blockquote className="reservas-aspas">
+            <p>
+              Vai com menos de {minimoMesa} pessoas? Chama a gente no WhatsApp e marca sua mesa por lá.
+            </p>
+            <a href={whatsPoucaGente} target="_blank" rel="noopener noreferrer">Reservar pelo WhatsApp: <span>{BOTECO.whatsappReservas}</span></a>
+          </blockquote>
         </div>
 
         {/* ---------------- 1. Eventos ---------------- */}
@@ -268,7 +282,8 @@ const Reservas = () => {
                   <h2>AGORA CHAMA A RODA.</h2>
                   <p>
                     Mandamos o link para o seu e-mail também. Quando <strong>{reservaCriada.metaMinima} pessoas</strong>{' '}
-                    (contando você) confirmarem, a {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é liberada'}.
+                    (contando você) confirmarem, a {reservaCriada.exclusiva ? 'casa é sua' : 'mesa é sua'}. Sem a meta até{' '}
+                    <strong>{prazoPorExtenso(reservaCriada.prazoMeta)}</strong>, a reserva é cancelada.
                   </p>
                   {erro && <p className="aviso aviso--erro">{erro}</p>}
                   <p>Acompanhe tudo em <Link to="/perfil">Meu perfil</Link>.</p>
@@ -330,8 +345,17 @@ const Reservas = () => {
                       <input id="capa" type="file" accept="image/*" onChange={escolherCapa} hidden />
                       <div className="form-group">
                         <label htmlFor="mensagem">RECADO PARA OS AMIGOS (OPCIONAL)</label>
-                        <textarea id="mensagem" rows={3} maxLength={280} placeholder="Ex.: Vem comemorar comigo! 🎉"
+                        <div className="recados" role="group" aria-label="Recados prontos">
+                          {RECADOS_ANIVERSARIO.map((r) => (
+                            <button key={r.nome} type="button" aria-pressed={form.mensagem === r.texto}
+                              onClick={() => setForm((f) => ({ ...f, mensagem: r.texto }))}>
+                              {r.nome}
+                            </button>
+                          ))}
+                        </div>
+                        <textarea id="mensagem" rows={7} maxLength={280} placeholder="Escolha um recado pronto acima ou escreva o seu."
                           value={form.mensagem} onChange={atualizar('mensagem')} />
+                        <span className="recados-dica">Vai no convite e na mensagem do WhatsApp. Pode mudar o que quiser.</span>
                       </div>
                     </div>
                   )}
@@ -356,6 +380,11 @@ const Reservas = () => {
                     <li>
                       <strong>Meta batida, {escolha.tipo === 'evento' ? 'mesa liberada' : 'casa sua'}:</strong> {minimo} pessoas
                       confirmadas, contando você.
+                    </li>
+                    <li>
+                      <strong>Fique de olho no prazo:</strong> sem a meta até{' '}
+                      {escolha.tipo === 'evento' ? `as ${limite} do dia do evento` : `as ${limite}, ${diasPrazo} dias antes da festa`}, a reserva é
+                      cancelada. A gente lembra você por e-mail na véspera.
                     </li>
                     {escolha.tipo === 'evento' && (
                       <li><strong>Chegue até {limite}.</strong> Depois disso, mesas sem check-in são liberadas.</li>
@@ -390,8 +419,14 @@ const Reservas = () => {
           </details>
           <details>
             <summary>E se não chegar ao mínimo de pessoas?</summary>
-            <p>A reserva fica “aguardando a roda” e o link continua aberto até o dia. Sem a meta, a mesa (ou a casa) não fica
-              garantida. Você acompanha quantos já confirmaram no seu perfil.</p>
+            <p>A reserva é cancelada automaticamente. Em dia de evento, o prazo é até as {limite} do próprio dia. Para a casa
+              exclusiva, até as {limite}, {diasPrazo} dias antes da festa. Na véspera do prazo mandamos um lembrete por e-mail, e você acompanha
+              quantos já confirmaram no seu perfil.</p>
+          </details>
+          <details>
+            <summary>Somos menos de {minimoMesa} pessoas. Dá para reservar?</summary>
+            <p>Dá, pelo WhatsApp: <a href={whatsPoucaGente} target="_blank" rel="noopener noreferrer">{BOTECO.whatsappReservas}</a>. Pelo site, a reserva é
+              para grupos a partir de {minimoMesa} pessoas.</p>
           </details>
           <details>
             <summary>Meus amigos precisam criar conta?</summary>

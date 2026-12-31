@@ -7,7 +7,7 @@ import "./Privacidade.css";
  * ATENÇÃO: peça a revisão de um advogado.
  * Ao mudar o texto, atualize também VERSAO_PRIVACIDADE no backend (UsuarioController).
  */
-const VERSAO = "31 de dezembro de 2026";
+const VERSAO = "31 de dezembro de 2026 (2ª versão do dia)";
 
 export default function Privacidade() {
   return (
@@ -53,9 +53,13 @@ export default function Privacidade() {
 
         <section>
           <h2>4. Com quem compartilhamos</h2>
+          <p>
+            Quando você reserva, cancela ou a turma confirma, o <strong>responsável pela casa</strong> recebe um e-mail com o nome e o
+            WhatsApp de quem reservou, a data, o número de pessoas e quantas confirmaram. Os dados dos convidados não vão nesse aviso.
+          </p>
           <ul>
             <li><strong>Neon</strong> — banco de dados onde as informações ficam guardadas, com criptografia (servidor na Virgínia, Estados Unidos).</li>
-            <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha).</li>
+            <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha, avisos e lembretes da reserva).</li>
             <li><strong>Render</strong> — servidor onde o site roda, na Virgínia, Estados Unidos.</li>
             <li><strong>Sympla</strong> — apenas lemos a agenda pública de eventos; não enviamos seus dados ao Sympla.</li>
           </ul>

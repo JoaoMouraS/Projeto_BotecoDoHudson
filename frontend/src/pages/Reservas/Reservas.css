@@ -578,3 +578,80 @@
   margin-top: 12px;
   line-height: 1.65;
 }
+
+/* ===================== Menos gente que o mínimo e recados prontos ===================== */
+.reservas-intro:has(+ .reservas-aspas) {
+  margin-bottom: 24px;
+}
+
+.reservas-aspas {
+  position: relative;
+  max-width: 620px;
+  margin: 0 0 48px;
+  padding: 20px 24px 20px 64px;
+  background: var(--color-bg-elevated);
+  border-left: 3px solid var(--color-accent-2);
+  border-radius: var(--radius-sm);
+}
+
+.reservas-aspas::before {
+  content: "“";
+  position: absolute;
+  left: 18px;
+  top: 8px;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--color-accent-2);
+}
+
+.reservas-aspas p {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.reservas-aspas a,
+.reservas-faq a {
+  color: var(--color-accent-2);
+  font-weight: 700;
+}
+
+.reservas-aspas a span {
+  white-space: nowrap;
+}
+
+.recados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.recados button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.recados button:hover {
+  border-color: var(--color-accent-2);
+}
+
+.recados button[aria-pressed="true"] {
+  background: var(--color-accent-2);
+  border-color: var(--color-accent-2);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.recados-dica {
+  margin-top: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}

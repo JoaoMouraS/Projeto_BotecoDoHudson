@@ -7,6 +7,8 @@ export const BOTECO = {
   cidadeUf: "Belo Horizonte, MG",
   cep: "30514-020",
   telefones: ["(31) 98743-0786", "(31) 98488-3628"],
+  // Número que atende reservas pequenas pelo WhatsApp (menos gente que o mínimo do site).
+  whatsappReservas: "(31) 98743-0786",
   emailPrivacidade: "botecodohudsonbth@gmail.com",
   instagram: "botecodohudson",
   razaoSocial: "Hudson Fernando dos Santos",
@@ -25,3 +27,7 @@ export const LINK_INSTAGRAM = `https://www.instagram.com/${BOTECO.instagram}/`;
 
 /** "(31) 98743-0786" -> "tel:+5531987430786" */
 export const linkTelefone = (telefone) => `tel:+55${telefone.replace(/\D/g, "")}`;
+
+/** Abre a conversa no WhatsApp já com a mensagem escrita. */
+export const linkWhatsApp = (telefone, texto) =>
+  `https://wa.me/55${telefone.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`;

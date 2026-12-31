@@ -1,26 +1,50 @@
 /* ---------- HERO ---------- */
+/* Celular: o desenho fica em cima e o texto embaixo. Computador: texto à esquerda, desenho à direita. */
 .hero {
   position: relative;
   min-height: 640px;
   display: flex;
   align-items: flex-end;
-  /* Para usar uma foto real do boteco: coloque frontend/public/hero.jpg e adicione
-     `url("/hero.jpg") center/cover no-repeat` como última camada abaixo. */
-  background:
-    radial-gradient(900px 500px at 80% 20%, rgba(255, 90, 31, 0.35), transparent 60%),
-    radial-gradient(700px 400px at 10% 90%, rgba(255, 182, 39, 0.18), transparent 60%),
-    linear-gradient(155deg, #2a1a10 0%, var(--color-bg) 70%);
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b0f1c 0%, var(--color-bg) 70%);
+}
+
+.hero .hero__fachada {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 340px;
 }
 
 .hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(23, 17, 12, 1) 5%,
-    rgba(23, 17, 12, 0.35) 55%,
-    rgba(23, 17, 12, 0.55) 100%
-  );
+  background: linear-gradient(to bottom, transparent 220px, var(--color-bg) 340px);
+}
+
+@media (max-width: 899px) {
+  .hero .hero__content {
+    padding-top: 330px;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    min-height: 680px;
+  }
+
+  .hero .hero__fachada {
+    left: auto;
+    right: 0;
+    width: min(68%, 980px);
+    height: 100%;
+  }
+
+  .hero__overlay {
+    background:
+      linear-gradient(to top, var(--color-bg) 0%, transparent 14%),
+      linear-gradient(to right, var(--color-bg) 32%, rgba(18, 12, 8, 0.72) 46%, transparent 66%);
+  }
 }
 
 .hero__content {

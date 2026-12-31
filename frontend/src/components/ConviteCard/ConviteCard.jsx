@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { STATUS_LABEL, linkDoConvite, mensagemWhatsApp } from "../../utils/convite";
+import { STATUS_LABEL, linkDoConvite, mensagemWhatsApp, prazoPorExtenso } from "../../utils/convite";
 import "./ConviteCard.css";
 
 /**
@@ -43,6 +43,12 @@ export default function ConviteCard({ reserva, onRemoverConvidado }) {
             ? `Faltam ${faltam} ${faltam === 1 ? "pessoa" : "pessoas"} retirarem o convite para a mesa ser liberada. Você já conta como confirmado.`
             : `Meta batida! A mesa está garantida. Ainda cabem ${reserva.quantidadePessoas - reserva.confirmados} na roda.`}
       </p>
+
+      {!cancelada && faltam > 0 && reserva.prazoMeta && (
+        <p className="convite-card__prazo">
+          ⏳ Prazo: <strong>{prazoPorExtenso(reserva.prazoMeta)}</strong>. Sem a meta até lá, a reserva é cancelada.
+        </p>
+      )}
 
       {!cancelada && (
         <div className="convite-card__compartilhar">

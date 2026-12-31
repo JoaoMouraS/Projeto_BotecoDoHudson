@@ -27,7 +27,14 @@ export function quandoReserva(r) {
   return `${dia} · chegada até ${hora}`;
 }
 
+/** "sexta-feira, 27 de novembro, às 20:00" */
+export function prazoPorExtenso(iso) {
+  return `${diaPorExtenso(iso)}, às ${new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 export function mensagemWhatsApp(reserva, link) {
+  // Com recado, o convite do WhatsApp sai com as palavras da própria pessoa.
+  if (reserva.mensagem) return `${reserva.mensagem}\n\n📅 ${quandoReserva(reserva)}\n🎟️ Confirma aqui: ${link}`;
   const motivo = reserva.aniversario ? "meu aniversário 🎂" : reserva.evento ? reserva.evento.nome : "uma roda";
   return `Bora pro Boteco do Hudson? Reservei pra ${motivo}, ${diaPorExtenso(reserva.dataReserva)}. Retira teu convite aqui pra garantir a mesa: ${link}`;
 }
