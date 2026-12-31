@@ -1,3 +1,4 @@
+import logo from "../../assets/logo.webp";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../../components/Header/Header";
@@ -191,7 +192,7 @@ export default function Home() {
 
       <footer className="footer">
         <div className="container footer__inner">
-          <span>Boteco do Hudson</span>
+          <img className="footer__logo" src={logo} alt="Boteco do Hudson" width="288" height="288" loading="lazy" />
           <span>{BOTECO.cidade} · Desde {BOTECO.desde} · <Link to="/privacidade">Privacidade</Link></span>
         </div>
       </footer>
