@@ -116,7 +116,7 @@ public class ConviteService {
         convidado.setConfirmacaoExpiraEm(Instant.now().plus(VALIDADE_CONFIRMACAO));
         reservaRepository.saveAndFlush(reserva);
         emailService.confirmarConvite(email, convidado.getNome(), reserva.getNomeCliente(), reserva.nomeEvento(),
-                Datas.descrever(reserva), reserva.imagemDivulgacao(), token, reserva.isPorIngresso());
+                Datas.descrever(reserva), token, reserva.isPorIngresso());
         return new RetiradaConviteDTO("PENDENTE", null, ConviteResumoDTO.de(reserva));
     }
 
@@ -166,7 +166,7 @@ public class ConviteService {
             emailService.retirarNoSympla(c.getEmail(), c.getNome(), reserva.getNomeCliente(), ResumoReserva.de(reserva));
         } else {
             emailService.ingresso(c.getEmail(), c.getNome(), reserva.getNomeCliente(), reserva.nomeEvento(),
-                    Datas.descrever(reserva), reserva.imagemDivulgacao(), c.getCodigoIngresso());
+                    Datas.descrever(reserva), c.getCodigoIngresso());
         }
         ingressos.avisarMudanca(reserva, antes);
     }

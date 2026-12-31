@@ -56,7 +56,7 @@ class IngressosSymplaServiceTests {
 
         assertThat(r.getConfirmados()).isEqualTo(8);
         assertThat(r.getStatus()).isEqualTo(StatusReserva.CONFIRMADA);
-        verify(email).mesaLiberada(any(), any(), any(), any(), any(), anyBoolean());
+        verify(email).mesaLiberada(any(), any(), any(), any(), anyBoolean());
         verify(email).casaReservaConfirmada(any());
     }
 
@@ -70,7 +70,7 @@ class IngressosSymplaServiceTests {
 
         assertThat(r.getConfirmados()).isEqualTo(1);
         assertThat(r.getStatus()).isEqualTo(StatusReserva.AGUARDANDO_CONVIDADOS);
-        verify(email, never()).mesaLiberada(any(), any(), any(), any(), any(), anyBoolean());
+        verify(email, never()).mesaLiberada(any(), any(), any(), any(), anyBoolean());
     }
 
     @Test

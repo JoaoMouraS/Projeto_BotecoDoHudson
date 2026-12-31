@@ -27,54 +27,48 @@ public class EmailService {
         return app.urlBase() + caminho;
     }
 
-    /** Caminho relativo (/api/imagens/...) vira absoluto; URLs https externas (Sympla) passam direto. */
-    public String imagemAbsoluta(String url) {
-        if (url == null) return null;
-        return url.startsWith("/") ? app.urlBase() + url : url.startsWith("https://") ? url : null;
-    }
-
     @Async
     public void verificarEmail(String para, String nome, String token) {
         String url = link("/verificar-email?token=" + token);
-        enviar(para, "Confirme seu e-mail no Boteco do Hudson", "verificacao", url, null,
+        enviar(para, "Confirme seu e-mail no Boteco do Hudson", "verificacao", url,
                 "Bem-vindo à roda, " + esc(primeiro(nome)) + "!",
                 "Falta só confirmar que este e-mail é seu. Depois disso você já pode reservar mesas e guardar seus ingressos.",
-                null, "CONFIRMAR MEU E-MAIL",
+                null, "Confirmar meu e-mail",
                 "O link vale por 24 horas. Se você não criou conta no Boteco do Hudson, ignore este e-mail.");
     }
 
     @Async
     public void redefinirSenha(String para, String nome, String token) {
         String url = link("/redefinir-senha?token=" + token);
-        enviar(para, "Link para trocar sua senha", "senha", url, null,
+        enviar(para, "Link para trocar sua senha", "senha", url,
                 "Trocar senha",
                 "Oi, " + esc(primeiro(nome)) + ". Use o botão abaixo para criar uma nova senha. "
                         + "Ao trocar, você sai de todos os outros aparelhos.",
-                null, "CRIAR NOVA SENHA",
+                null, "Criar nova senha",
                 "O link vale por 30 minutos e só funciona uma vez. Não pediu? Ignore: sua senha continua a mesma.");
     }
 
     @Async
-    public void confirmarConvite(String para, String nome, String anfitriao, String evento, String quando, String imagem, String token,
+    public void confirmarConvite(String para, String nome, String anfitriao, String evento, String quando, String token,
                                  boolean porIngresso) {
         String url = link("/confirmar-convite?token=" + token);
-        enviar(para, primeiro(anfitriao) + " te chamou pro Boteco do Hudson", "convite", url, imagem,
+        enviar(para, primeiro(anfitriao) + " te chamou pro Boteco do Hudson", "convite", url,
                 "Confirma tua presença, " + esc(primeiro(nome)) + "!",
                 esc(primeiro(anfitriao)) + " reservou mesa e te colocou na roda. Clique para confirmar e "
                         + (porIngresso ? "retirar seu ingresso no Sympla: é ele que conta para garantir a mesa."
                                 : "receber seu ingresso: o convite só conta para a meta depois disso."),
-                detalhes(evento, quando), "CONFIRMAR E PEGAR INGRESSO",
+                detalhes(evento, quando), "Confirmar presença",
                 "O link vale por 24 horas. Não sabe do que se trata? Ignore este e-mail.");
     }
 
     @Async
-    public void ingresso(String para, String nome, String anfitriao, String evento, String quando, String imagem, String codigo) {
+    public void ingresso(String para, String nome, String anfitriao, String evento, String quando, String codigo) {
         String url = link("/ingresso/" + codigo);
         String titulo = evento != null ? evento : "Roda de " + primeiro(anfitriao);
-        enviar(para, "Seu ingresso: " + titulo, "ingresso", url, imagem,
-                "Ingresso garantido! 🍻",
-                "Tá na lista, " + esc(primeiro(nome)) + ". Apresente o QR code do ingresso na entrada.",
-                detalhes(titulo, quando) + linha("Código", esc(codigo)), "VER MEU INGRESSO",
+        enviar(para, "Seu ingresso: " + titulo, "ingresso", url,
+                "Ingresso garantido, " + esc(primeiro(nome)) + "!",
+                "Você está na lista. Apresente o QR code do ingresso na entrada.",
+                detalhes(titulo, quando) + linha("Código", esc(codigo)), "Ver meu ingresso",
                 "Se você tiver conta no site com este e-mail, o ingresso também aparece em Meu perfil.");
     }
 
@@ -82,18 +76,18 @@ public class EmailService {
     @Async
     public void retirarNoSympla(String para, String nome, String anfitriao, ResumoReserva r) {
         String url = r.linkIngressos() == null ? link("/eventos") : r.linkIngressos();
-        enviar(para, "Falta retirar seu ingresso: " + r.evento(), "ingresso", url, r.imagem(),
+        enviar(para, "Falta retirar seu ingresso para " + dia(r.quando()), "ingresso", url,
                 "Agora retire seu ingresso, " + esc(primeiro(nome)) + "!",
                 "Você está na mesa de " + esc(primeiro(anfitriao)) + ". Para entrar e contar na mesa, retire o ingresso no Sympla usando "
                         + "<strong>este mesmo e-mail</strong> (" + esc(para) + "). Se o off tiver esgotado, o ingresso pago conta igual.",
-                detalhes(r.evento(), r.quando()), "RETIRAR NO SYMPLA",
+                detalhes(r.evento(), r.quando()), "Retirar no Sympla",
                 "Já retirou com este e-mail? Então está tudo certo, não precisa fazer mais nada.");
     }
 
     @Async
     public void reservaCriada(String para, String nome, ResumoReserva r) {
         String url = link("/c/" + r.codigoConvite());
-        enviar(para, "Sua reserva no Boteco do Hudson: agora chama a roda!", "reserva", url, r.imagem(),
+        enviar(para, "Sua reserva para " + dia(r.quando()), "reserva", url,
                 "Reserva criada, " + esc(primeiro(nome)) + "!",
                 (r.porIngresso()
                         ? "Agora garanta os ingressos no Sympla, usando <strong>este mesmo e-mail</strong> (" + esc(para) + "). Você pode retirar "
@@ -104,22 +98,22 @@ public class EmailService {
                         + ".<br><br><strong>Atenção ao prazo:</strong> se a meta não bater até <strong>" + esc(r.prazo())
                         + "</strong>, a reserva é cancelada automaticamente.",
                 detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo()))
-                        + (r.linkIngressos() == null ? "" : linha("Ingressos no Sympla", "<a href=\"" + esc(r.linkIngressos()) + "\" style=\"color:#ffb627\">" + esc(r.linkIngressos()) + "</a>"))
-                        + linha("Link para os amigos", "<a href=\"" + esc(url) + "\" style=\"color:#ffb627\">" + esc(url) + "</a>"),
-                "ABRIR MEU LINK DE CONVITE",
+                        + (r.linkIngressos() == null ? "" : linha("Ingressos no Sympla", ancora(r.linkIngressos())))
+                        + linha("Link para os amigos", ancora(url)),
+                "Abrir meu link de convite",
                 "Acompanhe quem já confirmou em Meu perfil, no site.");
     }
 
     @Async
-    public void mesaLiberada(String para, String nome, String evento, String quando, String imagem, boolean exclusiva) {
+    public void mesaLiberada(String para, String nome, String evento, String quando, boolean exclusiva) {
         String url = link("/perfil");
         String extra = exclusiva
                 ? "Nossa equipe vai falar com você pelo WhatsApp para acertar os detalhes da festa."
                 : "Chegue no horário: depois do limite, mesas sem check-in são liberadas para outros clientes.";
-        enviar(para, "Mesa liberada! 🎉", "mesa-liberada", url, imagem,
+        enviar(para, "Mesa liberada para " + dia(quando), "mesa-liberada", url,
                 "Meta batida, " + esc(primeiro(nome)) + "!",
                 "A turma confirmou e sua reserva está garantida. " + extra,
-                detalhes(evento, quando), "VER MINHA RESERVA", "");
+                detalhes(evento, quando), "Ver minha reserva", "");
     }
 
     /** Véspera do prazo: ainda dá tempo de chamar mais gente. */
@@ -128,33 +122,33 @@ public class EmailService {
         int faltam = r.meta() - r.confirmados();
         String url = link("/c/" + r.codigoConvite());
         enviar(para, (faltam == 1 ? "Falta 1 " : "Faltam " + faltam + " ") + (r.porIngresso() ? (faltam == 1 ? "ingresso" : "ingressos") : (faltam == 1 ? "pessoa" : "pessoas")) + " para garantir sua reserva", "lembrete-meta",
-                url, r.imagem(),
+                url,
                 "Chama mais gente, " + esc(primeiro(nome)) + "!",
                 "Sua reserva tem <strong>" + r.confirmados() + " de " + r.meta() + "</strong> " + r.unidade() + ". Se a meta não bater até <strong>"
                         + esc(r.prazo()) + "</strong>, ela é cancelada automaticamente. Mande o link de novo no grupo.",
                 detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo())),
-                "ABRIR MEU LINK DE CONVITE",
+                "Abrir meu link de convite",
                 r.porIngresso() ? "Contam os ingressos do Sympla no seu e-mail e no dos amigos que confirmaram pelo link. Esgotou o off? O pago conta igual."
                         : "Quem recebeu o e-mail de confirmação precisa clicar no botão dele para contar na meta.");
     }
 
     @Async
     public void metaNaoBatida(String para, String nome, ResumoReserva r) {
-        enviar(para, "Sua reserva foi cancelada: a meta não bateu", "reserva-cancelada", link("/reservar"), null,
+        enviar(para, "Sua reserva foi cancelada: a meta não bateu", "reserva-cancelada", link("/reservar"),
                 "Não foi dessa vez, " + esc(primeiro(nome)),
                 "O prazo terminou com <strong>" + r.confirmados() + " de " + r.meta() + "</strong> " + r.unidade() + ", então "
                         + "a reserva da mesa foi cancelada. Os amigos que já tinham confirmado não são avisados pelo site: dê um toque neles."
                         + (r.porIngresso() ? " Os ingressos retirados no Sympla continuam valendo para a entrada." : ""),
-                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "A reserva não tem custo.");
+                detalhes(r.evento(), r.quando()), "Fazer outra reserva", "A reserva não tem custo.");
     }
 
     @Async
     public void reservaCancelada(String para, String nome, ResumoReserva r, boolean peloCliente) {
-        enviar(para, "Reserva cancelada no Boteco do Hudson", "reserva-cancelada", link("/reservar"), null,
+        enviar(para, "Reserva cancelada no Boteco do Hudson", "reserva-cancelada", link("/reservar"),
                 "Reserva cancelada",
                 "Oi, " + esc(primeiro(nome)) + ". " + (peloCliente ? "Cancelamos sua reserva, como você pediu."
                         : "A casa precisou cancelar sua reserva.") + " O link de convite não funciona mais.",
-                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "");
+                detalhes(r.evento(), r.quando()), "Fazer outra reserva", "");
     }
 
     // ---------------------------------------------------------------- avisos para o dono da casa
@@ -198,59 +192,65 @@ public class EmailService {
         if (app.donoEmail() == null || app.donoEmail().isBlank()) return;
         String para = r.evento() != null ? r.evento() : r.exclusiva() ? "Casa exclusiva" : "Reserva";
         enviar(app.donoEmail().trim(), assunto + ": " + r.cliente() + ", " + r.quando(), "casa",
-                "https://wa.me/55" + r.telefone(), null, titulo, texto,
-                linha("Cliente", esc(r.cliente()) + (r.aniversario() ? " · aniversário 🎂" : ""))
+                "https://wa.me/55" + r.telefone(), titulo, texto,
+                linha("Cliente", esc(r.cliente()) + (r.aniversario() ? " (aniversário)" : ""))
                         + linha("WhatsApp", esc(r.telefone()))
                         + linha("Para", esc(para)) + linha("Quando", esc(r.quando()))
                         + linha("Pessoas", r.pessoas() + " lugares")
                         + linha(r.porIngresso() ? "Ingressos do Sympla" : "Confirmados", r.confirmados() + " de " + r.meta()),
-                "CHAMAR O CLIENTE NO WHATSAPP",
+                "Chamar o cliente no WhatsApp",
                 "Todas as reservas ficam no painel do site: " + esc(link("/dashboard")));
     }
 
     // ---------------------------------------------------------------- layout
 
-    private void enviar(String para, String assunto, String tag, String url, String imagem,
+    private void enviar(String para, String assunto, String tag, String url,
                         String titulo, String texto, String blocoDetalhes, String botao, String rodape) {
         correio.enviar(new Email(para, limparAssunto(assunto),
-                layout(titulo, texto, blocoDetalhes, botao, url, rodape, imagemAbsoluta(imagem)), url, tag));
+                layout(titulo, texto, blocoDetalhes, botao, url, rodape),
+                textoPuro(titulo, texto, blocoDetalhes, botao, url, rodape), url, tag));
     }
 
     /**
-     * HTML de e-mail usa tabelas e estilos inline (Gmail/Outlook ignoram CSS externo).
-     * Cores da marca: fundo madeira escura, botão brasa, destaque âmbar.
+     * De propósito parece uma mensagem comum: sem cartaz, faixa colorida nem emoji, que fazem o Gmail
+     * tratar o e-mail como propaganda (aba Promoções). Sem cor de fundo, o modo escuro também funciona.
      */
-    private String layout(String titulo, String texto, String detalhes, String botao, String url, String rodape, String banner) {
-        String img = banner == null ? "" : """
-                <tr><td><img src="%s" alt="" width="560" style="display:block;width:100%%;max-width:560px;height:auto;border:0"></td></tr>
-                """.formatted(esc(banner));
-        String blocoDetalhes = detalhes == null || detalhes.isBlank() ? "" : """
-                <table width="100%%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;background:#2a1c12;border-radius:8px">
-                  <tr><td style="padding:16px 18px">%s</td></tr></table>
-                """.formatted(detalhes);
+    private String layout(String titulo, String texto, String detalhes, String botao, String url, String rodape) {
+        String rodapeHtml = rodape.isBlank() ? "" : paragrafo(rodape);
         return """
                 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-                <meta name="color-scheme" content="dark light"><title>Boteco do Hudson</title></head>
-                <body style="margin:0;background:#120c08;font-family:Arial,Helvetica,sans-serif">
-                <table width="100%%" cellpadding="0" cellspacing="0" style="background:#120c08;padding:28px 12px"><tr><td align="center">
-                <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%%;background:#1e140d;border-radius:14px;overflow:hidden">
-                  <tr><td style="background:#ff5a1f;background-image:linear-gradient(135deg,#ff4d1a,#ff7a1f 55%%,#ffb627);padding:18px 28px">
-                    <span style="color:#160d07;font-weight:bold;letter-spacing:3px;font-size:13px">🍺 BOTECO DO HUDSON</span></td></tr>
-                  %s
-                  <tr><td style="padding:32px 28px 8px;color:#fbf4ea">
-                    <h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#ffffff">%s</h1>
-                    <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#d9cbb8">%s</p>
-                    %s
-                    <a href="%s" style="display:inline-block;background:#ff5a1f;color:#160d07;text-decoration:none;font-weight:bold;padding:15px 28px;border-radius:8px;letter-spacing:1px;font-size:14px">%s</a>
-                    <p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#9b8a77;word-break:break-all">Se o botão não funcionar, copie e cole: %s</p>
-                    <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#9b8a77">%s</p>
-                  </td></tr>
-                  <tr><td style="padding:22px 28px 26px;border-top:1px solid #3a2717;color:#7d6c5b;font-size:11px;line-height:1.6">
-                    Boteco do Hudson · e-mail automático, não responda.<br>
-                    Seus dados são tratados conforme nossa <a href="%s" style="color:#c4b3a0">Política de Privacidade</a>.
-                  </td></tr>
-                </table></td></tr></table></body></html>
-                """.formatted(img, titulo, texto, blocoDetalhes, esc(url), botao, esc(url), rodape, esc(link("/privacidade")));
+                <title>Boteco do Hudson</title></head>
+                <body style="margin:0;padding:20px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55">
+                <div style="max-width:560px">
+                <p style="margin:0 0 16px"><strong>%s</strong></p>
+                %s%s
+                <p style="margin:0 0 20px"><a href="%s" style="display:inline-block;background:#ff5a1f;color:#160d07;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:6px">%s</a></p>
+                %s
+                <p style="margin:0;font-size:13px">Boteco do Hudson, Belo Horizonte. E-mail automático.
+                <a href="%s">Política de Privacidade</a></p>
+                </div></body></html>
+                """.formatted(titulo, paragrafo(texto), detalhes == null ? "" : paragrafo(detalhes), esc(url), botao,
+                rodapeHtml, esc(link("/privacidade")));
+    }
+
+    /** A mesma mensagem sem HTML, para programas que só mostram texto (e porque filtros esperam as duas). */
+    private String textoPuro(String titulo, String texto, String detalhes, String botao, String url, String rodape) {
+        String html = titulo + "<br><br>" + texto + "<br><br>" + (detalhes == null ? "" : detalhes + "<br>")
+                + esc(botao + ": " + url) + "<br><br>" + rodape + "<br><br>Boteco do Hudson, Belo Horizonte. E-mail automático.";
+        return HtmlUtils.htmlUnescape(html.replace("<br>", "\n").replaceAll("<[^>]+>", "")).replaceAll("\n{3,}", "\n\n").trim() + "\n";
+    }
+
+    private static String paragrafo(String html) {
+        return "<p style=\"margin:0 0 16px\">" + html + "</p>";
+    }
+
+    private static String ancora(String url) {
+        return "<a href=\"" + esc(url) + "\">" + esc(url) + "</a>";
+    }
+
+    /** "domingo, 03 de janeiro · chegada até 18h30" -> "domingo, 03 de janeiro" */
+    private static String dia(String quando) {
+        return quando.split(" · ")[0];
     }
 
     private static String detalhes(String evento, String quando) {
@@ -259,12 +259,13 @@ public class EmailService {
     }
 
     private static String linha(String rotulo, String valorHtml) {
-        return "<p style=\"margin:0 0 8px;font-size:14px;color:#fbf4ea\"><span style=\"color:#ffb627;font-size:11px;letter-spacing:1px\">"
-                + rotulo.toUpperCase() + "</span><br>" + valorHtml + "</p>";
+        return "<strong>" + rotulo + ":</strong> " + valorHtml + "<br>";
     }
 
     private static String primeiro(String nome) {
-        return nome == null || nome.isBlank() ? "" : nome.trim().split("\\s+")[0];
+        if (nome == null || nome.isBlank()) return "";
+        String p = nome.trim().split("\\s+")[0];
+        return p.substring(0, 1).toUpperCase() + p.substring(1);
     }
 
     /** Assunto é texto puro: sem HTML e sem quebra de linha (evita injeção de cabeçalho). */
