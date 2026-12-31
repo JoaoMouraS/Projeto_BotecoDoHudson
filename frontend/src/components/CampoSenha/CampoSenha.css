@@ -1,0 +1,20 @@
+.campo-senha {
+  position: relative;
+}
+
+.entrada .entrada__cartao .campo-senha input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  padding-right: 100px;
+}
+
+.campo-senha button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  min-width: 84px;
+  border: 0;
+  background: none;
+  color: var(--marrom);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}

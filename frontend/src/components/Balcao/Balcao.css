@@ -1,0 +1,12 @@
+.balcao {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.balcao__placa {
+  font-family: var(--font-display);
+  font-size: 34px;
+  letter-spacing: 1.5px;
+  fill: #fff3e1;
+}
