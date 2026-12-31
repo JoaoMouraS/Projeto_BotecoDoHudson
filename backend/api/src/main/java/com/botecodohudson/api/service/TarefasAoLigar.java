@@ -26,7 +26,8 @@ public class TarefasAoLigar {
 
     @EventListener(ApplicationReadyEvent.class)
     public void executar() {
-        tentar("liberar mesas sem check-in", reservaService::liberarMesasSemCheckIn);
+        tentar("encerrar reservas vencidas", reservaService::encerrarVencidas);
+        tentar("lembrar metas", reservaService::lembrarMetas);
         tentar("retenção LGPD", retencaoService::executar);
     }
 

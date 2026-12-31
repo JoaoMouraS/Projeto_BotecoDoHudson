@@ -12,12 +12,13 @@ class TarefasAoLigarTests {
     private final RetencaoService retencao = mock(RetencaoService.class);
 
     @Test
-    void rodaAsDuasTarefasMesmoSeAPrimeiraFalhar() {
-        when(reservas.liberarMesasSemCheckIn()).thenThrow(new IllegalStateException("banco fora"));
+    void rodaTodasAsTarefasMesmoSeAPrimeiraFalhar() {
+        when(reservas.encerrarVencidas()).thenThrow(new IllegalStateException("banco fora"));
 
         new TarefasAoLigar(reservas, retencao).executar();
 
-        verify(reservas).liberarMesasSemCheckIn();
+        verify(reservas).encerrarVencidas();
+        verify(reservas).lembrarMetas();
         verify(retencao).executar();
     }
 }

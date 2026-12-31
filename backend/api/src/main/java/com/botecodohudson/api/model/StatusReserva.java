@@ -5,6 +5,7 @@ public enum StatusReserva {
     AGUARDANDO_CONVIDADOS,
     /** Meta mínima atingida: mesa garantida na casa. */
     CONFIRMADA,
+    /** Cancelada pelo cliente, pela casa, ou porque a meta não bateu até o prazo. */
     CANCELADA,
     /** Dia de evento: o grupo não fez check-in até o horário limite (20h) e a mesa foi liberada. */
     EXPIRADA;

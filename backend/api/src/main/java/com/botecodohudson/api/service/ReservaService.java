@@ -5,6 +5,7 @@ import com.botecodohudson.api.dto.DisponibilidadeDTO;
 import com.botecodohudson.api.dto.ReservaRequestDTO;
 import com.botecodohudson.api.dto.ReservaResponseDTO;
 import com.botecodohudson.api.email.EmailService;
+import com.botecodohudson.api.email.ResumoReserva;
 import com.botecodohudson.api.evento.EventoService;
 import com.botecodohudson.api.model.EventoModel;
 import com.botecodohudson.api.model.ReservaModel;
@@ -12,7 +13,6 @@ import com.botecodohudson.api.model.StatusReserva;
 import com.botecodohudson.api.model.UsuarioModel;
 import com.botecodohudson.api.repository.EventoRepository;
 import com.botecodohudson.api.repository.ReservaRepository;
-import com.botecodohudson.api.util.Datas;
 import com.botecodohudson.api.util.Horario;
 import com.botecodohudson.api.util.Telefones;
 import com.botecodohudson.api.util.Tokens;
@@ -104,6 +104,7 @@ public class ReservaService {
             reserva.setEvento(evento);
             reserva.setExclusiva(false);
             reserva.setDataReserva(limite);
+            reserva.setPrazoMeta(limite);
             reserva.setMetaMinima(regras.minimoPessoas());
         } else if (Boolean.TRUE.equals(dto.exclusiva())) {
             // ---------------- casa exclusiva num dia sem evento
@@ -113,6 +114,7 @@ public class ReservaService {
             exigirFaixa(pessoas, regras.minimoPessoasExclusiva(), regras.maximoPessoasExclusiva());
             reserva.setExclusiva(true);
             reserva.setDataReserva(dto.data().atTime(limiteChegada()));
+            reserva.setPrazoMeta(reserva.getDataReserva().minusDays(regras.diasPrazoExclusiva()));
             reserva.setMetaMinima(regras.minimoPessoasExclusiva());
         } else {
             throw erro("Escolha um evento, ou uma data sem evento para reservar a casa.");
@@ -126,6 +128,8 @@ public class ReservaService {
         reserva.setMensagem(dto.mensagem() == null || dto.mensagem().isBlank() ? null : dto.mensagem().trim());
         reserva.setCodigoConvite(gerarCodigoUnico());
         reserva.atualizarStatus();
+        // Em cima da hora: o e-mail de "reserva criada" já traz o prazo, não precisa de lembrete.
+        if (reserva.getPrazoMeta().isBefore(fimDeAmanha())) reserva.setAvisoMetaEm(Instant.now());
 
         try {
             reserva = reservaRepository.saveAndFlush(reserva);
@@ -134,8 +138,9 @@ public class ReservaService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Essa data acabou de ser reservada por outra pessoa.");
         }
 
-        emailService.reservaCriada(dono.getEmail(), dono.getNome(), reserva.nomeEvento(), Datas.descrever(reserva),
-                reserva.imagemDivulgacao(), reserva.getCodigoConvite(), reserva.getMetaMinima());
+        ResumoReserva resumo = ResumoReserva.de(reserva);
+        emailService.reservaCriada(dono.getEmail(), dono.getNome(), resumo);
+        emailService.casaReservaNova(resumo);
         return ReservaResponseDTO.de(reserva);
     }
 
@@ -154,8 +159,23 @@ public class ReservaService {
     @Transactional
     public ReservaResponseDTO cancelar(Long id, UsuarioModel solicitante) {
         ReservaModel reserva = buscarComPermissao(id, solicitante);
-        if (reserva.getStatus().ativa()) reserva.setStatus(StatusReserva.CANCELADA);
+        if (reserva.getStatus().ativa()) {
+            reserva.setStatus(StatusReserva.CANCELADA);
+            UsuarioModel cliente = reserva.getUsuario();
+            boolean peloCliente = cliente.getId().equals(solicitante.getId());
+            ResumoReserva resumo = ResumoReserva.de(reserva);
+            emailService.reservaCancelada(cliente.getEmail(), cliente.getNome(), resumo, peloCliente);
+            emailService.casaReservaCancelada(resumo, peloCliente ? "O cliente cancelou pelo site." : "Cancelada pelo painel da casa.");
+        }
         return ReservaResponseDTO.de(reserva);
+    }
+
+    /** Conta excluída leva as reservas junto: a casa precisa saber das que ainda iam acontecer. */
+    @Transactional(readOnly = true)
+    public void avisarCasaContaExcluida(UsuarioModel usuario) {
+        reservaRepository.findByUsuarioIdOrderByDataReservaDesc(usuario.getId()).stream()
+                .filter(r -> r.getStatus().ativa() && !r.isPassada())
+                .forEach(r -> emailService.casaReservaCancelada(ResumoReserva.de(r), "O cliente excluiu a conta no site."));
     }
 
     /** Anfitrião (ou admin) tira um convidado da lista — ex.: alguém que entrou por engano. */
@@ -164,7 +184,11 @@ public class ReservaService {
         ReservaModel reserva = buscarComPermissao(reservaId, solicitante);
         boolean removido = reserva.getConvidados().removeIf(c -> c.getId().equals(convidadoId));
         if (!removido) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        StatusReserva antes = reserva.getStatus();
         reserva.atualizarStatus();
+        if (antes == StatusReserva.CONFIRMADA && reserva.getStatus() == StatusReserva.AGUARDANDO_CONVIDADOS) {
+            emailService.casaVoltouAEsperar(ResumoReserva.de(reserva));
+        }
         return ReservaResponseDTO.de(reserva);
     }
 
@@ -190,19 +214,49 @@ public class ReservaService {
     }
 
     /**
-     * Dias de evento: depois do horário limite (20h), reservas sem check-in são
-     * liberadas (EXPIRADA). Roda a cada 5 minutos, só das 20h à 0h55: fora desse
-     * horário não há o que liberar, e o banco (Neon) pode dormir.
+     * Depois do horário limite (20h):
+     *  - reserva sem a meta de confirmados até o prazo → CANCELADA;
+     *  - mesa de evento garantida, mas sem check-in → EXPIRADA (liberada para outros).
+     * Roda a cada 5 minutos, só das
+     * 20h à 0h55: fora desse horário não há o que fazer, e o banco (Neon) pode dormir.
      */
     @Scheduled(cron = "0 */5 0,20-23 * * *", zone = "America/Sao_Paulo")
     @Transactional
-    public int liberarMesasSemCheckIn() {
-        List<ReservaModel> vencidas = reservaRepository
-                .findByStatusInAndExclusivaFalseAndEventoIsNotNullAndCheckInEmIsNullAndDataReservaBefore(
-                        ReservaRepository.ATIVOS, Horario.agora());
-        vencidas.forEach(r -> r.setStatus(StatusReserva.EXPIRADA));
-        if (!vencidas.isEmpty()) log.info("{} reserva(s) sem check-in liberada(s).", vencidas.size());
-        return vencidas.size();
+    public int encerrarVencidas() {
+        LocalDateTime agora = Horario.agora();
+
+        List<ReservaModel> semMeta = reservaRepository.semMetaNoPrazo(agora);
+        for (ReservaModel r : semMeta) {
+            r.setStatus(StatusReserva.CANCELADA);
+            ResumoReserva resumo = ResumoReserva.de(r);
+            emailService.metaNaoBatida(r.getUsuario().getEmail(), r.getUsuario().getNome(), resumo);
+            emailService.casaReservaCancelada(resumo, "A turma não bateu a meta até o prazo.");
+        }
+
+        List<ReservaModel> semCheckIn = reservaRepository.semCheckIn(agora);
+        for (ReservaModel r : semCheckIn) {
+            r.setStatus(StatusReserva.EXPIRADA);
+            // Só a casa é avisada: se a equipe esqueceu o check-in, o cliente pode estar na mesa.
+            emailService.casaReservaCancelada(ResumoReserva.de(r), "Ninguém marcou o check-in do grupo até o horário limite: a mesa está livre.");
+        }
+
+        int total = semMeta.size() + semCheckIn.size();
+        if (total > 0) log.info("{} reserva(s) sem meta cancelada(s), {} sem check-in liberada(s).", semMeta.size(), semCheckIn.size());
+        return total;
+    }
+
+    /** Na véspera do prazo (ou no dia), lembra quem ainda não bateu a meta. Um lembrete por reserva. */
+    @Scheduled(cron = "0 0 10-19 * * *", zone = "America/Sao_Paulo")
+    @Transactional
+    public int lembrarMetas() {
+        List<ReservaModel> pendentes = reservaRepository.paraLembrar(Horario.agora(), fimDeAmanha());
+        for (ReservaModel r : pendentes) {
+            r.setAvisoMetaEm(Instant.now());
+            ResumoReserva resumo = ResumoReserva.de(r);
+            emailService.lembreteMeta(r.getUsuario().getEmail(), r.getUsuario().getNome(), resumo);
+            emailService.casaMetaEmRisco(resumo);
+        }
+        return pendentes.size();
     }
 
     // ---------------------------------------------------------------- apoio
@@ -222,6 +276,10 @@ public class ReservaService {
             return "Essa data já está reservada para outro grupo.";
         }
         return null;
+    }
+
+    private static LocalDateTime fimDeAmanha() {
+        return LocalDate.now(Horario.FUSO).plusDays(2).atStartOfDay();
     }
 
     private LocalTime limiteChegada() {

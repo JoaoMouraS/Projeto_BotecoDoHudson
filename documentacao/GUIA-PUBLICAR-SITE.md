@@ -125,7 +125,7 @@ Para refazer do zero, um dia:
   - Region: **Virginia (US East)** — mesma região do Neon
   - Instance type: **Free** (decidido em 31/12/2026)
     *O que muda no grátis:* o servidor desliga após 15 min sem visita, e a visita seguinte espera
-    ele ligar. As rotinas automáticas (mesas sem check-in, Sympla, limpeza da LGPD) rodam toda vez
+    ele ligar. As rotinas automáticas (reservas vencidas, lembrete da meta, Sympla, limpeza da LGPD) rodam toda vez
     que ele liga (`TarefasAoLigar`), além do horário marcado.
     *Para sair do grátis:* Settings → Instance Type → **Starter** (cerca de US$ 7/mês; confira o
     valor). A mudança é manual: o Render não troca de plano sozinho.
@@ -137,6 +137,11 @@ Para refazer do zero, um dia:
   JWT_SECRET=<gere um NOVO: openssl rand -base64 48>
   ADMIN_PASSWORD=<senha forte, 12+ caracteres, diferente da do computador>
   ```
+  E mais uma, que recebe os avisos de reserva (nova, confirmada, perto do prazo, cancelada):
+  ```
+  DONO_EMAIL=<e-mail do dono da casa>
+  ```
+  Sem ela o site funciona igual, só não avisa ninguém da casa.
   *Por quê um JWT novo:* se o do computador vazar, não dá acesso ao site de verdade.
   **Nunca** suba o arquivo `.env` em lugar nenhum: copie os valores para o painel.
 - [x] **Deploy:** clique em Create. O primeiro build leva uns 5–10 min. No log, espere

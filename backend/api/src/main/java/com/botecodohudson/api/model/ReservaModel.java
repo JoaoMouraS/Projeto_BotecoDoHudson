@@ -43,6 +43,13 @@ public class ReservaModel {
     @Column(nullable = false)
     private LocalDateTime dataReserva;
 
+    /** Até quando a meta precisa bater. Passou sem a meta → CANCELADA. */
+    @Column(nullable = false)
+    private LocalDateTime prazoMeta;
+
+    /** Quando saiu o lembrete da véspera do prazo (null = ainda não saiu). */
+    private Instant avisoMetaEm;
+
     /** Evento do boteco para o qual a mesa foi reservada (null = reserva exclusiva ou antiga). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "evento_id")
@@ -102,9 +109,17 @@ public class ReservaModel {
         return dataReserva.isBefore(com.botecodohudson.api.util.Horario.agora());
     }
 
-    /** Recalcula o status a partir do número de confirmados (não mexe em canceladas/expiradas). */
+    public boolean isPrazoVencido() {
+        return prazoMeta.isBefore(com.botecodohudson.api.util.Horario.agora());
+    }
+
+    /**
+     * Recalcula o status a partir do número de confirmados (não mexe em canceladas/expiradas).
+     * Quem bateu a meta dentro do prazo não perde a reserva se alguém sair depois.
+     */
     public void atualizarStatus() {
         if (!status.ativa()) return;
+        if (status == StatusReserva.CONFIRMADA && isPrazoVencido()) return;
         status = getConfirmados() >= metaMinima ? StatusReserva.CONFIRMADA : StatusReserva.AGUARDANDO_CONVIDADOS;
     }
 }

@@ -2,6 +2,7 @@ package com.botecodohudson.api;
 
 import com.botecodohudson.api.email.Correio;
 import com.botecodohudson.api.email.Email;
+import com.botecodohudson.api.model.StatusReserva;
 import com.botecodohudson.api.repository.ReservaRepository;
 import com.botecodohudson.api.security.RateLimiter;
 import com.botecodohudson.api.service.ReservaService;
@@ -52,6 +53,7 @@ class ApiApplicationTests {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String ADMIN_EMAIL = "admin@teste.local";
     private static final String ADMIN_SENHA = "senha-do-admin-de-teste";
+    private static final String DONO = "dono@teste.local";
     private static final ZoneId SP = ZoneId.of("America/Sao_Paulo");
 
     static final List<Email> CAIXA = new CopyOnWriteArrayList<>();
@@ -82,6 +84,7 @@ class ApiApplicationTests {
         r.add("app.admin.email", () -> ADMIN_EMAIL);
         r.add("app.admin.senha", () -> ADMIN_SENHA);
         r.add("app.url", () -> "https://boteco.teste");
+        r.add("app.dono-email", () -> DONO);
     }
 
     @Value("${local.server.port}")
@@ -350,6 +353,7 @@ class ApiApplicationTests {
         assertThat(minha.get("status").asString()).isEqualTo("CONFIRMADA");
         assertThat(minha.toString()).doesNotContain("amigos.local");
         esperarEmail(emailAna, "Mesa liberada");
+        assertThat(esperarEmail(DONO, "Reserva confirmada: Ana Souza").html()).contains("8 de 8");
 
         // Intruso não mexe na reserva; usuário comum não faz check-in.
         Navegador intruso = contaVerificada("Intruso", unico("intruso"));
@@ -379,11 +383,82 @@ class ApiApplicationTests {
 
         // Simula que o horário limite já passou.
         tx.executeWithoutResult(s -> reservaRepository.findAllById(List.of(semCheckIn, comCheckIn))
-                .forEach(r -> r.setDataReserva(LocalDateTime.now(SP).minusMinutes(1))));
-        reservaService.liberarMesasSemCheckIn();
+                .forEach(r -> {
+                    r.setDataReserva(LocalDateTime.now(SP).minusMinutes(1));
+                    r.setPrazoMeta(r.getDataReserva());
+                    if (r.getIdReserva() == semCheckIn) r.setStatus(StatusReserva.CONFIRMADA);
+                }));
+        reservaService.encerrarVencidas();
 
         assertThat(json(a.get("/api/reservas/minhas")).get(0).get("status").asString()).isEqualTo("EXPIRADA");
         assertThat(json(b.get("/api/reservas/minhas")).get(0).get("status").asString()).isEqualTo("AGUARDANDO_CONVIDADOS");
+    }
+
+    @Test
+    void semMetaNoPrazoLembraDepoisCancelaEAvisaClienteEDono() throws Exception {
+        String email = unico("nina"), nome = "Nina " + UUID.randomUUID().toString().substring(0, 6);
+        Navegador nina = contaVerificada("Nina", email);
+        long evento = criarEvento(LocalDate.now(SP).plusDays(12));
+        JsonNode reserva = json(nina.post("/api/reservas", reservaEvento(evento, 10).replace("Ana Souza", nome)));
+        long id = reserva.get("id").asLong();
+        assertThat(reserva.get("prazoMeta").asString()).isEqualTo(reserva.get("dataReserva").asString());
+
+        // Na criação: cliente fica sabendo do prazo; dono sabe quem, quando e quantos.
+        assertThat(esperarEmail(email, "agora chama a roda").html()).contains("cancelada automaticamente");
+        Email aviso = esperarEmail(DONO, "Nova reserva: " + nome);
+        assertThat(aviso.html()).contains("21988887777").contains("10 lugares").contains("1 de 8").contains("Pagode do Hudson");
+        assertThat(aviso.linkPrincipal()).isEqualTo("https://wa.me/5521988887777");
+
+        // Longe do prazo não há lembrete.
+        reservaService.lembrarMetas();
+        assertThat(avisou(id)).isFalse();
+
+        // Prazo amanhã: um lembrete só, mesmo rodando de novo.
+        prazo(id, LocalDate.now(SP).plusDays(1).atTime(20, 0));
+        reservaService.lembrarMetas();
+        esperarEmail(email, "Faltam 7 pessoas");
+        esperarEmail(DONO, "ainda sem a meta: " + nome);
+        assertThat(avisou(id)).isTrue();
+        assertThat(reservaService.lembrarMetas()).isZero();
+
+        // Prazo vencido: o link fecha mesmo antes de a rotina rodar, e ela cancela e avisa os dois.
+        prazo(id, LocalDateTime.now(SP).minusMinutes(1));
+        String codigo = reserva.get("codigoConvite").asString();
+        assertThat(new Navegador().post("/api/convites/" + codigo, conviteJson("Tarde", "tarde@amigos.local")).statusCode()).isEqualTo(409);
+        reservaService.encerrarVencidas();
+        assertThat(json(nina.get("/api/reservas/minhas")).get(0).get("status").asString()).isEqualTo("CANCELADA");
+        assertThat(esperarEmail(email, "a meta não bateu").html()).contains("1 de 8");
+        assertThat(esperarEmail(DONO, "Reserva cancelada: " + nome).html()).contains("não bateu a meta");
+    }
+
+    @Test
+    void cancelarPeloSiteAvisaClienteEDono() throws Exception {
+        String email = unico("otto"), nome = "Otto " + UUID.randomUUID().toString().substring(0, 6);
+        Navegador otto = contaVerificada("Otto", email);
+        LocalDate dia = LocalDate.now(SP).plusDays(50);
+        JsonNode festa = json(otto.post("/api/reservas", reservaExclusiva(dia, 80).replace("\"Fê\"", "\"" + nome + "\"")));
+        // Casa exclusiva: a meta precisa bater 3 dias antes, para a casa poder se organizar.
+        assertThat(festa.get("prazoMeta").asString()).isEqualTo(dia.minusDays(3) + "T20:00:00");
+
+        String caminho = "/api/reservas/" + festa.get("id").asLong() + "/cancelar";
+        assertThat(otto.enviar("PATCH", caminho, null, true).statusCode()).isEqualTo(200);
+        esperarEmail(email, "Reserva cancelada");
+        assertThat(esperarEmail(DONO, "Reserva cancelada: " + nome).html()).contains("O cliente cancelou");
+
+        // Cancelar de novo não manda outro e-mail; excluir a conta avisa das reservas que ainda valiam.
+        otto.enviar("PATCH", caminho, null, true);
+        otto.post("/api/reservas", reservaExclusiva(dia, 80).replace("\"Fê\"", "\"" + nome + "\""));
+        esperarEmail(DONO, "Nova reserva: " + nome);
+        assertThat(otto.enviar("DELETE", "/api/usuarios/me", "{\"senha\":\"senha-forte-123\"}", true).statusCode()).isEqualTo(204);
+        assertThat(esperarEmail(DONO, "Reserva cancelada: " + nome).html()).contains("excluiu a conta");
+    }
+
+    private void prazo(long id, LocalDateTime quando) {
+        tx.executeWithoutResult(s -> reservaRepository.findById(id).orElseThrow().setPrazoMeta(quando));
+    }
+
+    private boolean avisou(long id) {
+        return Boolean.TRUE.equals(tx.execute(s -> reservaRepository.findById(id).orElseThrow().getAvisoMetaEm() != null));
     }
 
     @Test

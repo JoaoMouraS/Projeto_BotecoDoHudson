@@ -52,9 +52,26 @@ public interface ReservaRepository extends JpaRepository<ReservaModel, Long> {
     boolean existeExclusivaNoDia(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim,
                                  @Param("status") Collection<StatusReserva> status);
 
-    /** Reservas de evento sem check-in cujo horário limite já passou. */
-    List<ReservaModel> findByStatusInAndExclusivaFalseAndEventoIsNotNullAndCheckInEmIsNullAndDataReservaBefore(
-            Collection<StatusReserva> status, LocalDateTime agora);
+    // As três rotinas abaixo travam as linhas: um amigo confirmando no mesmo instante
+    // espera, e a decisão usa a contagem certa.
+
+    /** Mesas de evento garantidas, sem check-in, cujo horário limite já passou. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'CONFIRMADA' and r.exclusiva = false "
+            + "and r.evento is not null and r.checkInEm is null and r.dataReserva < :agora")
+    List<ReservaModel> semCheckIn(@Param("agora") LocalDateTime agora);
+
+    /** Prazo vencido sem a meta (quem já fez check-in fica: a casa recebeu o grupo). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'AGUARDANDO_CONVIDADOS' "
+            + "and r.checkInEm is null and r.prazoMeta < :agora")
+    List<ReservaModel> semMetaNoPrazo(@Param("agora") LocalDateTime agora);
+
+    /** Ainda sem a meta, com o prazo chegando e sem lembrete enviado. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from ReservaModel r where r.status = 'AGUARDANDO_CONVIDADOS' and r.checkInEm is null "
+            + "and r.avisoMetaEm is null and r.prazoMeta >= :agora and r.prazoMeta < :ate")
+    List<ReservaModel> paraLembrar(@Param("agora") LocalDateTime agora, @Param("ate") LocalDateTime ate);
 
     boolean existsByCodigoConvite(String codigoConvite);
 }

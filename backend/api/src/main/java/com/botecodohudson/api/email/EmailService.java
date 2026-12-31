@@ -77,13 +77,16 @@ public class EmailService {
     }
 
     @Async
-    public void reservaCriada(String para, String nome, String evento, String quando, String imagem, String codigoConvite, int meta) {
-        String url = link("/c/" + codigoConvite);
-        enviar(para, "Sua reserva no Boteco do Hudson: agora chama a roda!", "reserva", url, imagem,
+    public void reservaCriada(String para, String nome, ResumoReserva r) {
+        String url = link("/c/" + r.codigoConvite());
+        enviar(para, "Sua reserva no Boteco do Hudson: agora chama a roda!", "reserva", url, r.imagem(),
                 "Reserva criada, " + esc(primeiro(nome)) + "!",
-                "Agora é com a turma: mande o link abaixo no grupo do WhatsApp. Quando <strong>" + meta
-                        + " pessoas</strong> (contando você) confirmarem, a reserva é liberada.",
-                detalhes(evento, quando) + linha("Link para os amigos", "<a href=\"" + esc(url) + "\" style=\"color:#ffb627\">" + esc(url) + "</a>"),
+                "Agora é com a turma: mande o link abaixo no grupo do WhatsApp. Quando <strong>" + r.meta()
+                        + " pessoas</strong> (contando você) confirmarem, " + (r.exclusiva() ? "a casa é sua" : "a mesa é sua")
+                        + ".<br><br><strong>Atenção ao prazo:</strong> se a meta não bater até <strong>" + esc(r.prazo())
+                        + "</strong>, a reserva é cancelada automaticamente.",
+                detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo()))
+                        + linha("Link para os amigos", "<a href=\"" + esc(url) + "\" style=\"color:#ffb627\">" + esc(url) + "</a>"),
                 "ABRIR MEU LINK DE CONVITE",
                 "Acompanhe quem já confirmou em Meu perfil, no site.");
     }
@@ -98,6 +101,90 @@ public class EmailService {
                 "Meta batida, " + esc(primeiro(nome)) + "!",
                 "A turma confirmou e sua reserva está garantida. " + extra,
                 detalhes(evento, quando), "VER MINHA RESERVA", "");
+    }
+
+    /** Véspera do prazo: ainda dá tempo de chamar mais gente. */
+    @Async
+    public void lembreteMeta(String para, String nome, ResumoReserva r) {
+        int faltam = r.meta() - r.confirmados();
+        String url = link("/c/" + r.codigoConvite());
+        enviar(para, (faltam == 1 ? "Falta 1 pessoa" : "Faltam " + faltam + " pessoas") + " para garantir sua reserva", "lembrete-meta",
+                url, r.imagem(),
+                "Chama mais gente, " + esc(primeiro(nome)) + "!",
+                "Sua reserva tem <strong>" + r.confirmados() + " de " + r.meta() + "</strong> pessoas confirmadas. Se a meta não bater até <strong>"
+                        + esc(r.prazo()) + "</strong>, ela é cancelada automaticamente. Mande o link de novo no grupo.",
+                detalhes(r.evento(), r.quando()) + linha("Prazo para confirmar", esc(r.prazo())),
+                "ABRIR MEU LINK DE CONVITE",
+                "Quem recebeu o e-mail de confirmação precisa clicar no botão dele para contar na meta.");
+    }
+
+    @Async
+    public void metaNaoBatida(String para, String nome, ResumoReserva r) {
+        enviar(para, "Sua reserva foi cancelada: a meta não bateu", "reserva-cancelada", link("/reservar"), null,
+                "Não foi dessa vez, " + esc(primeiro(nome)),
+                "O prazo terminou com <strong>" + r.confirmados() + " de " + r.meta() + "</strong> pessoas confirmadas, então "
+                        + "a reserva foi cancelada. Os amigos que já tinham confirmado não são avisados pelo site: dê um toque neles.",
+                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "Você não paga nada por isso.");
+    }
+
+    @Async
+    public void reservaCancelada(String para, String nome, ResumoReserva r, boolean peloCliente) {
+        enviar(para, "Reserva cancelada no Boteco do Hudson", "reserva-cancelada", link("/reservar"), null,
+                "Reserva cancelada",
+                "Oi, " + esc(primeiro(nome)) + ". " + (peloCliente ? "Cancelamos sua reserva, como você pediu."
+                        : "A casa precisou cancelar sua reserva.") + " O link de convite não funciona mais.",
+                detalhes(r.evento(), r.quando()), "FAZER OUTRA RESERVA", "");
+    }
+
+    // ---------------------------------------------------------------- avisos para o dono da casa
+
+    @Async
+    public void casaReservaNova(ResumoReserva r) {
+        avisarCasa("Nova reserva", r, "Nova reserva no site",
+                "<strong>" + esc(r.cliente()) + "</strong> fez uma reserva. Ela só vale quando " + r.meta()
+                        + " pessoas confirmarem até " + esc(r.prazo()) + ". Você recebe outro e-mail quando isso mudar.");
+    }
+
+    @Async
+    public void casaReservaConfirmada(ResumoReserva r) {
+        avisarCasa("Reserva confirmada", r, "Meta batida: reserva confirmada",
+                "A turma de <strong>" + esc(r.cliente()) + "</strong> confirmou. "
+                        + (r.exclusiva() ? "Fale com o cliente para acertar os detalhes da festa." : "Pode separar a mesa."));
+    }
+
+    @Async
+    public void casaMetaEmRisco(ResumoReserva r) {
+        avisarCasa("Reserva ainda sem a meta", r, "Reserva ainda sem a meta",
+                "A reserva de <strong>" + esc(r.cliente()) + "</strong> é cancelada automaticamente se a meta não bater até "
+                        + esc(r.prazo()) + ". O cliente já recebeu um lembrete.");
+    }
+
+    @Async
+    public void casaVoltouAEsperar(ResumoReserva r) {
+        avisarCasa("Reserva voltou a esperar gente", r, "Saiu gente da lista",
+                "A reserva de <strong>" + esc(r.cliente()) + "</strong> tinha batido a meta, mas um convidado foi removido. "
+                        + "Ela volta a valer se completar até " + esc(r.prazo()) + ".");
+    }
+
+    @Async
+    public void casaReservaCancelada(ResumoReserva r, String motivo) {
+        avisarCasa("Reserva cancelada", r, "Reserva cancelada",
+                "A reserva de <strong>" + esc(r.cliente()) + "</strong> não vale mais. " + esc(motivo));
+    }
+
+    /** O botão abre o WhatsApp do cliente: resolve tudo do celular, sem precisar entrar no painel. */
+    private void avisarCasa(String assunto, ResumoReserva r, String titulo, String texto) {
+        if (app.donoEmail() == null || app.donoEmail().isBlank()) return;
+        String para = r.evento() != null ? r.evento() : r.exclusiva() ? "Casa exclusiva" : "Reserva";
+        enviar(app.donoEmail().trim(), assunto + ": " + r.cliente() + ", " + r.quando(), "casa",
+                "https://wa.me/55" + r.telefone(), null, titulo, texto,
+                linha("Cliente", esc(r.cliente()) + (r.aniversario() ? " · aniversário 🎂" : ""))
+                        + linha("WhatsApp", esc(r.telefone()))
+                        + linha("Para", esc(para)) + linha("Quando", esc(r.quando()))
+                        + linha("Pessoas", r.pessoas() + " lugares")
+                        + linha("Confirmados", r.confirmados() + " de " + r.meta()),
+                "CHAMAR O CLIENTE NO WHATSAPP",
+                "Todas as reservas ficam no painel do site: " + esc(link("/dashboard")));
     }
 
     // ---------------------------------------------------------------- layout

@@ -5,6 +5,7 @@ import com.botecodohudson.api.dto.ConviteResumoDTO;
 import com.botecodohudson.api.dto.IngressoDTO;
 import com.botecodohudson.api.dto.RetiradaConviteDTO;
 import com.botecodohudson.api.email.EmailService;
+import com.botecodohudson.api.email.ResumoReserva;
 import com.botecodohudson.api.model.ConvidadoModel;
 import com.botecodohudson.api.model.ReservaModel;
 import com.botecodohudson.api.model.StatusReserva;
@@ -164,12 +165,17 @@ public class ConviteService {
         if (antes != StatusReserva.CONFIRMADA && reserva.getStatus() == StatusReserva.CONFIRMADA) {
             UsuarioModel dono = reserva.getUsuario();
             emailService.mesaLiberada(dono.getEmail(), dono.getNome(), evento, quando, imagem, Boolean.TRUE.equals(reserva.getExclusiva()));
+            emailService.casaReservaConfirmada(ResumoReserva.de(reserva));
         }
     }
 
     private void exigirAberta(ReservaModel reserva) {
         if (reserva.getStatus() == StatusReserva.CANCELADA) throw conflito("Esta reserva foi cancelada.");
         if (reserva.getStatus() == StatusReserva.EXPIRADA || reserva.isPassada()) throw conflito("Esta reserva já aconteceu.");
+        // O servidor pode estar dormindo na hora do prazo: aqui o prazo vale mesmo assim.
+        if (reserva.getStatus() == StatusReserva.AGUARDANDO_CONVIDADOS && reserva.isPrazoVencido()) {
+            throw conflito("O prazo para confirmar presença nesta reserva já terminou.");
+        }
         if (reserva.isLotada()) throw conflito("A mesa já está completa.");
     }
 
