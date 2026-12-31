@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
@@ -44,9 +43,11 @@ public class AuthController {
     private final RateLimiter rateLimiter;
     private final EmailTokenService emailTokens;
     private final EmailService emailService;
-    // Hash de uma senha aleatória: usado quando o e-mail não existe para a resposta
+    // Hash de uma senha aleatória descartada: usado quando o e-mail não existe para a resposta
     // demorar o mesmo tempo (não dá para descobrir quais e-mails estão cadastrados).
-    private final String hashFalso;
+    // Já vem calculado porque gerá-lo ao ligar atrasava muito a partida na hospedagem grátis.
+    // O custo (12) precisa ser o mesmo do PasswordEncoder em SecurityConfig.
+    private static final String HASH_FALSO = "$2a$12$3FxnifmANilbgjwLtBZYse/p4DYzY2pA3FWedaA.CqF95Q8rwnIJW";
 
     public AuthController(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
                           SessaoCookie sessaoCookie, RateLimiter rateLimiter,
@@ -57,7 +58,6 @@ public class AuthController {
         this.rateLimiter = rateLimiter;
         this.emailTokens = emailTokens;
         this.emailService = emailService;
-        this.hashFalso = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     @PostMapping("/login")
@@ -72,7 +72,7 @@ public class AuthController {
         }
 
         Optional<UsuarioModel> usuarioOpt = usuarioRepository.findByEmail(email);
-        String hash = usuarioOpt.map(UsuarioModel::getSenha).orElse(hashFalso);
+        String hash = usuarioOpt.map(UsuarioModel::getSenha).orElse(HASH_FALSO);
         boolean senhaOk = passwordEncoder.matches(dto.senha(), hash);
 
         // Mesma mensagem para "usuário não existe" e "senha errada".

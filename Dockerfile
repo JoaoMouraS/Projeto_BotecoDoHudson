@@ -24,7 +24,26 @@ RUN ./mvnw -q -B -DskipTests package && cp target/api-*.jar /app.jar
 # 3) Execução (só JRE, usuário sem privilégios)
 FROM eclipse-temurin:25-jre
 RUN useradd --system --uid 1001 boteco
-COPY --from=api /app.jar /app/app.jar
+WORKDIR /app
+COPY --from=api /app.jar ./app.jar
+RUN java -Djarmode=tools -jar app.jar extract --destination x && mv x/* . && rmdir x
+
+# Ajustado para 512 MB e pouco processador (plano grátis do Render): até 256 MB para os
+# objetos do Java, o resto para o próprio Java; compilação simples, que liga mais rápido.
+# A memória é fixa (e não em %) porque o cache abaixo só abre com o mesmo tamanho.
+ENV OPCOES="-Xms64m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+
+# Cache de partida: o Java grava aqui as classes já preparadas e liga bem mais rápido.
+# Liga a API uma vez, sem banco e sem segredos (os valores abaixo são de mentira).
+RUN DB_URL=jdbc:postgresql://localhost:1/x DB_USER=x DB_PASSWORD=x \
+    JWT_SECRET=valor-falso-usado-so-na-montagem-da-imagem \
+    java -XX:AOTCacheOutput=/app/app.aot -Xlog:aot=error $OPCOES \
+    -Dspring.context.exit=onRefresh -Dspring.flyway.enabled=false \
+    -Dspring.jpa.hibernate.ddl-auto=none \
+    -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
+    -Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect \
+    -jar app.jar
+
 USER boteco
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -XX:AOTCache=/app/app.aot $OPCOES -jar /app/app.jar"]

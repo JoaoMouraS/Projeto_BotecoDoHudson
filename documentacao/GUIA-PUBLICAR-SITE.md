@@ -117,10 +117,12 @@ sem privilégios. Site e API ficam no mesmo endereço (necessário para o login 
 - [ ] **New → Web Service** → escolher o repositório `Projeto_BotecoDoHudson`, branch `main`.
   - Language/Runtime: **Docker** (detecta o `Dockerfile` sozinho)
   - Region: **Virginia (US East)** — mesma região do Neon
-  - Instance type: **Starter** (pago, cerca de US$ 7/mês; confira o valor atual)
-    *Por quê não o grátis:* no grátis o servidor desliga após 15 min sem visita. Além de
-    demorar ~1 min para abrir, as rotinas automáticas (liberar mesas às 20h, sincronizar o
-    Sympla, limpeza da LGPD) **não rodam** enquanto ele está desligado.
+  - Instance type: **Free** (decidido em 31/12/2026)
+    *O que muda no grátis:* o servidor desliga após 15 min sem visita, e a visita seguinte espera
+    ele ligar. As rotinas automáticas (mesas sem check-in, Sympla, limpeza da LGPD) rodam toda vez
+    que ele liga (`TarefasAoLigar`), além do horário marcado.
+    *Para sair do grátis:* Settings → Instance Type → **Starter** (cerca de US$ 7/mês; confira o
+    valor). A mudança é manual: o Render não troca de plano sozinho.
   - Health Check Path: `/`
 - [ ] **Variáveis de ambiente** (Environment → Add from .env, ou uma por uma).
       As mesmas do seu `backend/api/.env`, com estas diferenças:

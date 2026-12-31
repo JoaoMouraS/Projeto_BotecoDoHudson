@@ -56,7 +56,7 @@ export default function Privacidade() {
           <ul>
             <li><strong>Neon</strong> — banco de dados onde as informações ficam guardadas, com criptografia (servidor na Virgínia, Estados Unidos).</li>
             <li><strong>Brevo</strong> — envio dos e-mails do site (confirmação, ingressos, troca de senha).</li>
-            <li><strong>[PREENCHER hospedagem do site]</strong> — servidor onde o site roda.</li>
+            <li><strong>Render</strong> — servidor onde o site roda, na Virgínia, Estados Unidos.</li>
             <li><strong>Sympla</strong> — apenas lemos a agenda pública de eventos; não enviamos seus dados ao Sympla.</li>
           </ul>
           <p>
